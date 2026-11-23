@@ -1,69 +1,159 @@
-<Window xmlns="https://github.com/avaloniaui"
+<Window x:Class="Blabbermouth.Windows.MainWindow"
+        xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:dialogHost="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="clr-namespace:Blabbermouth.Views"
         xmlns:windows="clr-namespace:Blabbermouth.Windows"
-        mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="550"
-        Width="450" Height="550"
-        MinWidth="450" MinHeight="370"
-        x:Class="Blabbermouth.Windows.MainWindow"
+        Title="Blabbermouth"
+        Width="450"
+        Height="550"
+        MinWidth="450"
+        MinHeight="370"
+        d:DesignHeight="550"
+        d:DesignWidth="450"
+        x:DataType="windows:MainWindow"
         Closing="Window_OnClosing"
         Loaded="WindowLoaded"
-        Title="Blabbermouth"
-        x:DataType="windows:MainWindow">
+        mc:Ignorable="d">
     <Grid>
         <Grid RowDefinitions="Auto * 4 70 40 Auto">
             <Menu Grid.Row="0">
                 <MenuItem Header="Phrases">
-                    <MenuItem Header="Export to File" Padding="0" Click="ExportPhrases" />
-                    <MenuItem Header="Import from File" Padding="0" Click="ImportPhrases" />
+                    <MenuItem Header="Export to File" Click="ExportPhrases" />
+                    <MenuItem Header="Import from File" Click="ImportPhrases" />
                 </MenuItem>
                 <MenuItem Header="Shockers">
-                    <MenuItem Header="Save" Padding="0" Click="SaveCredentials" />
-                    <MenuItem Header="Forget" Padding="0" Click="ForgetCredentials" />
+                    <MenuItem Header="Save" Click="SaveCredentials" />
+                    <MenuItem Header="Forget" Click="ForgetCredentials" />
                 </MenuItem>
                 <MenuItem Header="Mode">
-                    <MenuItem Name="EmbeddedMenuOption" Header="Embedded Speech (recommended)" ToggleType="Radio" GroupName="Mode" Padding="0" Click="EmbeddedSpeechModeSelected" />
-                    <MenuItem Name="VoskMenuOption" Header="Vosk" ToggleType="Radio" GroupName="Mode" Padding="0" Click="VoskModeSelected" />
-                    <MenuItem Name="SherpaOnnxMenuOption" Header="sherpa-onnx" ToggleType="Radio" GroupName="Mode" Padding="0" Click="SherpaOnnxModeSelected" />
+                    <MenuItem Name="EmbeddedMenuOption"
+                              Header="Embedded Speech (recommended)"
+                              ToggleType="Radio"
+                              GroupName="Mode"
+                              Click="EmbeddedSpeechModeSelected" />
+                    <MenuItem Name="VoskMenuOption"
+                              Header="Vosk"
+                              ToggleType="Radio"
+                              GroupName="Mode"
+                              Click="VoskModeSelected" />
+                    <MenuItem Name="SherpaOnnxMenuOption"
+                              Header="sherpa-onnx"
+                              ToggleType="Radio"
+                              GroupName="Mode"
+                              Click="SherpaOnnxModeSelected" />
                 </MenuItem>
                 <MenuItem Header="Settings">
-                    <MenuItem Name="AllowMultiplePhrasesMenuOption" ToggleType="CheckBox" Header="Allow Multiple Phrases Per Sentence" Padding="0" Click="AllowMultiplePhrasesClicked" />
-                    <MenuItem Name="AllowMultipleOfSamePhraseMenuOption" ToggleType="CheckBox" Header="Allow Multiple of Same Phrase Per Sentence" Padding="0" Click="AllowMultipleOfSamePhraseClicked" />
-                    <MenuItem Name="DetectBeforeDoneTalkingMenuOption" ToggleType="CheckBox" Header="Detect Before Done Talking" Padding="0" Click="DetectBeforeDoneTalkingClicked" />
-                    <MenuItem Header="When a Sequence Executes During Another Sequence" Padding="0">
-                        <MenuItem Name="WaitForCurrentSequenceMenuOption" ToggleType="Radio" GroupName="SequenceExecution" Header="Wait for Current Sequence to Complete" Padding="0" Click="WaitForSequenceClicked" />
-                        <MenuItem Name="InterruptCurrentSequenceMenuOption" ToggleType="Radio" GroupName="SequenceExecution" Header="Interrupt Current Sequence" Padding="0" Click="InterruptSequenceClicked" />
+                    <MenuItem Name="AllowMultiplePhrasesMenuOption"
+                              Header="Allow Multiple Phrases Per Sentence"
+                              ToggleType="CheckBox"
+                              Click="AllowMultiplePhrasesClicked" />
+                    <MenuItem Name="AllowMultipleOfSamePhraseMenuOption"
+                              Header="Allow Multiple of Same Phrase Per Sentence"
+                              ToggleType="CheckBox"
+                              Click="AllowMultipleOfSamePhraseClicked" />
+                    <MenuItem Name="DetectBeforeDoneTalkingMenuOption"
+                              Header="Detect Before Done Talking"
+                              ToggleType="CheckBox"
+                              Click="DetectBeforeDoneTalkingClicked" />
+                    <MenuItem Header="When a Sequence Executes During Another Sequence">
+                        <MenuItem Name="WaitForCurrentSequenceMenuOption"
+                                  Header="Wait for Current Sequence to Complete"
+                                  ToggleType="Radio"
+                                  GroupName="SequenceExecution"
+                                  Click="WaitForSequenceClicked" />
+                        <MenuItem Name="InterruptCurrentSequenceMenuOption"
+                                  Header="Interrupt Current Sequence"
+                                  ToggleType="Radio"
+                                  GroupName="SequenceExecution"
+                                  Click="InterruptSequenceClicked" />
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="Licenses" Click="ShowLicenses" />
                 <MenuItem Header="About" Click="AboutClicked" />
-                <MenuItem Name="UpdateMenuItem" Header="Update" Classes="update" IsVisible="False" Click="UpdateClicked" />
+                <MenuItem Name="UpdateMenuItem"
+                          Header="Update"
+                          Classes="update"
+                          Click="UpdateClicked"
+                          IsVisible="False" />
             </Menu>
+
             <views:PhraseList Name="PhraseList" Grid.Row="1" />
             <GridSplitter Grid.Row="2" />
             <views:SpeechRecognitionMonitor Name="Monitor" Grid.Row="3" />
-            <Button Grid.Row="4" Name="StartStopButton" Content="Start Blabbermouth" FontSize="18" FontWeight="Bold" HorizontalAlignment="Stretch" Margin="4" Padding="0" Click="StartStopButtonClicked" />
+
+            <Button Name="StartStopButton"
+                    Grid.Row="4"
+                    Content="Start Blabbermouth"
+                    Margin="4"
+                    Padding="0"
+                    HorizontalAlignment="Stretch"
+                    Click="StartStopButtonClicked"
+                    FontSize="18"
+                    FontWeight="Bold" />
+
             <Grid Row="5" RowDefinitions="Auto Auto">
-                <Grid Grid.Row="0" Name="CollapsableGrid" Height="110" IsVisible="True" ColumnDefinitions="* *" RowDefinitions="* 2*" Margin="4 0 4 4">
-                    <views:AudioConfig Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Name="AudioConfig" HorizontalAlignment="Stretch" Margin="0 0 2 0" />
-                    <Button Grid.Row="0" Grid.Column="1" Name="ShockerConfigButton" Content="Configure Shockers" FontSize="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="2 0 0 2" Click="ShockerConfigButtonClicked" />
-                    <Button Grid.Row="1" Grid.Column="1" Name="EStopButton" Content="Emergency Stop" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="2 2 0 0" FontSize="24" Classes="danger" FontWeight="Bold" Click="EStopClicked" />
+                <Grid Name="CollapsableGrid"
+                      Grid.Row="0"
+                      Height="110"
+                      Margin="4,0,4,4"
+                      ColumnDefinitions="* *"
+                      IsVisible="True"
+                      RowDefinitions="* 2*">
+
+                    <views:AudioConfig Name="AudioConfig"
+                                       Grid.Row="0"
+                                       Grid.RowSpan="2"
+                                       Grid.Column="0"
+                                       Margin="0,0,2,0"
+                                       HorizontalAlignment="Stretch" />
+
+                    <Button Name="ShockerConfigButton"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Content="Configure Shockers"
+                            Margin="2,0,0,2"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            Click="ShockerConfigButtonClicked"
+                            FontSize="16" />
+
+                    <Button Name="EStopButton"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Content="Emergency Stop"
+                            Margin="2,2,0,0"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            Classes="danger"
+                            Click="EStopClicked"
+                            FontSize="24"
+                            FontWeight="Bold" />
                 </Grid>
-                <Button Grid.Row="1" Name="CollapseButton" HorizontalAlignment="Stretch" Click="CollapseButtonClick">
+
+                <Button Name="CollapseButton"
+                        Grid.Row="1"
+                        HorizontalAlignment="Stretch"
+                        Click="CollapseButtonClick">
                     <Path Data="M 0 0 L 64 12 L 128 0"
+                          Stretch="Fill"
                           Stroke="White"
-                          StrokeThickness="2"
-                          Stretch="Fill" />
+                          StrokeThickness="2" />
                 </Button>
             </Grid>
         </Grid>
-        <dialogHost:DialogHost Name="DialogNoClickAway" CloseOnClickAway="False" Height="1000" Width="1000">
+        <dialogHost:DialogHost Name="DialogNoClickAway"
+                               Width="1000"
+                               Height="1000"
+                               CloseOnClickAway="False">
             <dialogHost:DialogHost.DialogContent />
         </dialogHost:DialogHost>
-        <dialogHost:DialogHost Name="Dialog" KeyDown="Dialog_OnKeyDown" CloseOnClickAway="True" Height="1000">
+        <dialogHost:DialogHost Name="Dialog"
+                               Height="1000"
+                               CloseOnClickAway="True"
+                               KeyDown="Dialog_OnKeyDown">
             <dialogHost:DialogHost.DialogContent />
         </dialogHost:DialogHost>
     </Grid>

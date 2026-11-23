@@ -1,43 +1,79 @@
-<Window xmlns="https://github.com/avaloniaui"
+<Window x:Class="Blabbermouth.Windows.ShockerConfigWindow"
+        xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:dialogHost="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="clr-namespace:Blabbermouth.Views"
-        xmlns:dialogHost="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
-        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="500"
-        Width="500" Height="500"
-        x:Class="Blabbermouth.Windows.ShockerConfigWindow"
+        Title="Shocker Configuration"
+        Width="500"
+        Height="500"
+        d:DesignHeight="500"
+        d:DesignWidth="500"
         WindowStartupLocation="CenterOwner"
-        Title="Shocker Configuration">
+        mc:Ignorable="d">
     <Grid>
-        <Grid RowDefinitions="Auto Auto * Auto" Margin="10">
-            <Grid ColumnDefinitions="Auto * Auto Auto" RowDefinitions="Auto Auto Auto" Margin="0 0 0 10">
-                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="PiShock Serial Port:" Margin="0 0 10 0" />
-                <ComboBox Grid.Row="0" Grid.Column="1" Name="PiShockSerialPortsBox" PlaceholderText="None" Classes="ontl" SelectionChanged="PiShockSerialPortsBoxSelectionChanged" />
+        <Grid Margin="10" RowDefinitions="Auto Auto * Auto">
+            <Grid Margin="0,0,0,10"
+                  ColumnDefinitions="Auto * Auto Auto"
+                  RowDefinitions="Auto Auto Auto">
+                <TextBlock Grid.Row="0"
+                           Grid.Column="0"
+                           Text="PiShock Serial Port:"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center" />
+                <ComboBox Name="PiShockSerialPortsBox"
+                          Grid.Row="0"
+                          Grid.Column="1"
+                          Classes="ontl"
+                          PlaceholderText="None"
+                          SelectionChanged="PiShockSerialPortsBoxSelectionChanged" />
 
-                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="OpenShock Serial Port:" Margin="0 0 10 0" />
-                <ComboBox Grid.Row="1" Grid.Column="1" Name="OpenShockSerialPortsBox" PlaceholderText="None" Classes="unrounded" SelectionChanged="OpenShockSerialPortsBoxSelectionChanged" />
+                <TextBlock Grid.Row="1"
+                           Grid.Column="0"
+                           Text="OpenShock Serial Port:"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center" />
+                <ComboBox Name="OpenShockSerialPortsBox"
+                          Grid.Row="1"
+                          Grid.Column="1"
+                          Classes="unrounded"
+                          PlaceholderText="None"
+                          SelectionChanged="OpenShockSerialPortsBoxSelectionChanged" />
 
-                <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
-                        Name="RefreshSerialPortsButton"
+                <Button Name="RefreshSerialPortsButton"
+                        Grid.Row="0"
+                        Grid.RowSpan="2"
+                        Grid.Column="2"
                         Content="↺"
-                        FontSize="24"
-                        Padding="4 0 4 0"
-                        Margin="0 0 0 0"
+                        Margin="0,0,0,0"
+                        Padding="4,0,4,0"
                         Classes="ontr"
-                        Click="RefreshSerialPortsButtonClicked" />
+                        Click="RefreshSerialPortsButtonClicked"
+                        FontSize="24" />
 
-                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="OpenShock API URL:" Margin="0 0 10 0" />
-                <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Name="OpenShockApiUrlBox" Classes="onbtm" LostFocus="OpenShockApiUrlBox_OnLostFocus" />
+                <TextBlock Grid.Row="2"
+                           Grid.Column="0"
+                           Text="OpenShock API URL:"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center" />
+                <TextBox Name="OpenShockApiUrlBox"
+                         Grid.Row="2"
+                         Grid.Column="1"
+                         Grid.ColumnSpan="2"
+                         Classes="onbtm"
+                         LostFocus="OpenShockApiUrlBox_OnLostFocus" />
 
-                <Button Grid.Row="0" Grid.RowSpan="3" Grid.Column="3"
-                        Name="AddShockerButton"
-                        FontSize="22"
+                <Button Name="AddShockerButton"
+                        Grid.Row="0"
+                        Grid.RowSpan="3"
+                        Grid.Column="3"
                         Width="100"
-                        Margin="10 0 0 0"
-                        Click="AddShockerClicked">
+                        Margin="10,0,0,0"
+                        Click="AddShockerClicked"
+                        FontSize="22">
                     <Button.Content>
-                        <TextBlock TextWrapping="Wrap" TextAlignment="Center">
+                        <TextBlock TextAlignment="Center" TextWrapping="Wrap">
                             Add Shocker
                         </TextBlock>
                     </Button.Content>
@@ -45,7 +81,10 @@
 
             </Grid>
 
-            <TextBlock Grid.Row="1" Text="Configured shockers:" FontWeight="Bold" Margin="0 0 0 6" />
+            <TextBlock Grid.Row="1"
+                       Text="Configured shockers:"
+                       Margin="0,0,0,6"
+                       FontWeight="Bold" />
 
             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                 <ItemsControl Name="ShockersListControl">
@@ -56,7 +95,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="0 0 0 10">
+                            <StackPanel Margin="0,0,0,10">
                                 <views:ShockerConfig Remove="RemoveShocker" />
                             </StackPanel>
                         </DataTemplate>
@@ -64,13 +103,25 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0 10 0 0">
-                <Button Name="SaveButton" Content="Save" Width="100" Click="SaveClicked" />
-                <Button Name="CancelButton" Content="Cancel" Width="100" Click="CancelClicked" />
+            <StackPanel Grid.Row="3"
+                        Margin="0,10,0,0"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                <Button Name="SaveButton"
+                        Content="Save"
+                        Width="100"
+                        Click="SaveClicked" />
+                <Button Name="CancelButton"
+                        Content="Cancel"
+                        Width="100"
+                        Click="CancelClicked" />
             </StackPanel>
         </Grid>
 
-        <dialogHost:DialogHost Name="Dialog" CloseOnClickAway="False" Height="1000">
+        <dialogHost:DialogHost Name="Dialog"
+                               Height="1000"
+                               CloseOnClickAway="False">
             <dialogHost:DialogHost.DialogContent />
         </dialogHost:DialogHost>
     </Grid>

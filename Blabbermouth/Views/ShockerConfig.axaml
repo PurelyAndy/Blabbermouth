@@ -1,61 +1,99 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl x:Class="Blabbermouth.Views.ShockerConfig"
+             xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:data="clr-namespace:Blabbermouth.Data"
-             xmlns:views="clr-namespace:Blabbermouth.Views"
              xmlns:shocker="clr-namespace:Blabbermouth.Data.Shockers"
-             mc:Ignorable="d"
-             x:Class="Blabbermouth.Views.ShockerConfig"
-             d:DesignWidth="450" d:DesignHeight="310"
-             x:DataType="shocker:Shocker">
-  <UserControl.Resources>
-    <shocker:ShockerModelConverter x:Key="ShockerModelConverter" />
-  </UserControl.Resources>
-  <Border BorderThickness="1" Classes.enabled="{Binding IsEnabled}" BorderBrush="{DynamicResource ThemeBorderMidColor}" Padding="10" Margin="0 0 0 10">
-    <Border.Styles>
-      <Style Selector="Border">
-        <Setter Property="Background" Value="{DynamicResource ThemeControlMidBrush}" />
-      </Style>
-      <Style Selector="Border.enabled">
-        <Setter Property="Background" Value="{DynamicResource ThemeControlLowBrush}" />
-      </Style>
-    </Border.Styles>
-    <StackPanel Spacing="8">
-      <Grid ColumnDefinitions="Auto * Auto Auto">
-        <CheckBox Content="Enabled" IsChecked="{Binding IsEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
-        <Button Name="KindButton" Grid.Column="1" HorizontalAlignment="Right" Click="CycleKindClicked" Margin="0 0 5 0" Content="{Binding HubKind, Mode=TwoWay}" />
-        <Button Name="ModeButton" Grid.Column="2" Click="ToggleModeClicked" Margin="0 0 5 0" />
-        <Button Name="RemoveButton" Grid.Column="3" Click="RemoveClicked" Classes="X" />
-      </Grid>
+             xmlns:views="clr-namespace:Blabbermouth.Views"
+             d:DesignHeight="310"
+             d:DesignWidth="450"
+             x:DataType="shocker:Shocker"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <shocker:ShockerModelConverter x:Key="ShockerModelConverter" />
+    </UserControl.Resources>
+    <Border Margin="0,0,0,10"
+            Padding="10"
+            BorderBrush="{DynamicResource ThemeBorderMidColor}"
+            BorderThickness="1"
+            Classes.enabled="{Binding IsEnabled}">
+        <Border.Styles>
+            <Style Selector="Border">
+                <Setter Property="Background" Value="{DynamicResource ThemeControlMidBrush}" />
+            </Style>
+            <Style Selector="Border.enabled">
+                <Setter Property="Background" Value="{DynamicResource ThemeControlLowBrush}" />
+            </Style>
+        </Border.Styles>
+        <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto * Auto Auto">
+                <CheckBox Content="Enabled"
+                          VerticalAlignment="Center"
+                          IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                <Button Name="KindButton"
+                        Grid.Column="1"
+                        Content="{Binding HubKind, Mode=TwoWay}"
+                        Margin="0,0,5,0"
+                        HorizontalAlignment="Right"
+                        Click="CycleKindClicked" />
+                <Button Name="ModeButton"
+                        Grid.Column="2"
+                        Margin="0,0,5,0"
+                        Click="ToggleModeClicked" />
+                <Button Name="RemoveButton"
+                        Grid.Column="3"
+                        Classes="X"
+                        Click="RemoveClicked" />
+            </Grid>
 
-      <StackPanel Name="ApiGridPiShock" Spacing="5">
-        <TextBox Name="ShareCodeTextBox" Watermark="Share code" PasswordChar="•" Classes="revealPasswordButton" Text="{Binding ShareCode, Mode=TwoWay}" />
-        <TextBox Name="ApiKeyPiShockTextBox" Watermark="API key" PasswordChar="•" Classes="revealPasswordButton" Text="{Binding ApiKey, Mode=TwoWay}" />
-      </StackPanel>
+            <StackPanel Name="ApiGridPiShock" Spacing="5">
+                <TextBox Name="ShareCodeTextBox"
+                         Text="{Binding ShareCode, Mode=TwoWay}"
+                         Classes="revealPasswordButton"
+                         PasswordChar="•"
+                         Watermark="Share code" />
+                <TextBox Name="ApiKeyPiShockTextBox"
+                         Text="{Binding ApiKey, Mode=TwoWay}"
+                         Classes="revealPasswordButton"
+                         PasswordChar="•"
+                         Watermark="API key" />
+            </StackPanel>
 
-      <StackPanel Name="ApiGridOpenShock" Spacing="5">
-        <TextBox Name="ShockerIdOpenShockApiTextBox" Watermark="Shocker ID" Text="{Binding ShockerID, Mode=TwoWay}" />
-        <TextBox Name="ApiKeyOpenShockTextBox" Watermark="API key" PasswordChar="•" Classes="revealPasswordButton" Text="{Binding ApiKey, Mode=TwoWay}" />
-      </StackPanel>
+            <StackPanel Name="ApiGridOpenShock" Spacing="5">
+                <TextBox Name="ShockerIdOpenShockApiTextBox"
+                         Text="{Binding ShockerID, Mode=TwoWay}"
+                         Watermark="Shocker ID" />
+                <TextBox Name="ApiKeyOpenShockTextBox"
+                         Text="{Binding ApiKey, Mode=TwoWay}"
+                         Classes="revealPasswordButton"
+                         PasswordChar="•"
+                         Watermark="API key" />
+            </StackPanel>
 
-      <StackPanel Name="SerialGridPiShock" Spacing="5">
-        <TextBox Name="ShockerIdPiShockBox" Watermark="Shocker ID" Text="{Binding ShockerID, Mode=TwoWay}" />
-      </StackPanel>
+            <StackPanel Name="SerialGridPiShock" Spacing="5">
+                <TextBox Name="ShockerIdPiShockBox"
+                         Text="{Binding ShockerID, Mode=TwoWay}"
+                         Watermark="Shocker ID" />
+            </StackPanel>
 
-      <StackPanel Name="SerialGridOpenShock" Spacing="5">
-        <TextBox Name="ShockerIdOpenShockSerialBox" Watermark="Shocker ID" Text="{Binding ShockerID, Mode=TwoWay}" />
-        <ComboBox Name="ShockerModelComboBox" ItemsSource="{x:Static views:ShockerConfig.AllShockerModels}" SelectedItem="{Binding Model, Mode=TwoWay}">
-          <ComboBox.ItemTemplate>
-            <DataTemplate>
-              <TextBlock Text="{Binding Converter={StaticResource ShockerModelConverter}}" />
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-      </StackPanel>
+            <StackPanel Name="SerialGridOpenShock" Spacing="5">
+                <TextBox Name="ShockerIdOpenShockSerialBox"
+                         Text="{Binding ShockerID, Mode=TwoWay}"
+                         Watermark="Shocker ID" />
+                <ComboBox Name="ShockerModelComboBox"
+                          ItemsSource="{x:Static views:ShockerConfig.AllShockerModels}"
+                          SelectedItem="{Binding Model, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource ShockerModelConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
 
-      <Button Content="Test this shocker" HorizontalAlignment="Stretch" Click="TestClicked" />
-    </StackPanel>
-  </Border>
+            <Button Content="Test this shocker"
+                    HorizontalAlignment="Stretch"
+                    Click="TestClicked" />
+        </StackPanel>
+    </Border>
 </UserControl>
-

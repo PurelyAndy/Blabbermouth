@@ -1,67 +1,101 @@
-<ListBoxItem xmlns="https://github.com/avaloniaui"
+<ListBoxItem x:Class="Blabbermouth.Views.ReorderableListBoxItem"
+             xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:views="using:Blabbermouth.Views"
-             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="30"
-             x:Class="Blabbermouth.Views.ReorderableListBoxItem"
-             DragDrop.AllowDrop="True">
+             d:DesignHeight="30"
+             d:DesignWidth="600"
+             DragDrop.AllowDrop="True"
+             mc:Ignorable="d">
 
     <ListBoxItem.Template>
         <ControlTemplate TargetType="views:ReorderableListBoxItem">
             <Grid RowDefinitions="Auto * Auto">
-                <Image Grid.Row="0" Name="PART_TopGhost" IsVisible="False" />
+                <Image Name="PART_TopGhost"
+                       Grid.Row="0"
+                       IsVisible="False" />
                 <Border Grid.Row="1" CornerRadius="{TemplateBinding CornerRadius}">
-                    <Grid RowDefinitions="Auto * Auto" ColumnDefinitions="Auto * Auto">
-                        <Border Grid.Row="1" Grid.Column="1" Name="PART_Border"
+                    <Grid ColumnDefinitions="Auto * Auto" RowDefinitions="Auto * Auto">
+                        <Border Name="PART_Border"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Padding="{TemplateBinding Padding}"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                Padding="{TemplateBinding Padding}"
                                 BoxShadow="{TemplateBinding Border.BoxShadow}"
                                 CornerRadius="{TemplateBinding CornerRadius}">
                             <Grid ColumnDefinitions="Auto *">
-                                <Border Grid.Column="0"
-                                       Name="PART_Handle"
-                                       Background="Transparent"
-                                       Cursor="SizeNorthSouth"
-                                       Padding="4">
-                                    <Path IsHitTestVisible="False"
-                                          StrokeThickness="0"
+                                <Border Name="PART_Handle"
+                                        Grid.Column="0"
+                                        Padding="4"
+                                        Background="Transparent"
+                                        Cursor="SizeNorthSouth">
+                                    <Path HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
                                           Fill="{DynamicResource ThemeBorderHighBrush}"
+                                          IsHitTestVisible="False"
                                           Stretch="None"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center">
+                                          StrokeThickness="0">
                                         <Path.Data>
                                             <GeometryGroup>
-                                                <EllipseGeometry Center="1.5 1.5"   RadiusX="1.5"   RadiusY="1.5" />
-                                                <EllipseGeometry Center="1.5 6"     RadiusX="1.5"   RadiusY="1.5" />
-                                                <EllipseGeometry Center="1.5 10.5"  RadiusX="1.5"   RadiusY="1.5" />
-                                                <EllipseGeometry Center="7.5 1.5"   RadiusX="1.5"   RadiusY="1.5" />
-                                                <EllipseGeometry Center="7.5 6"     RadiusX="1.5"   RadiusY="1.5" />
-                                                <EllipseGeometry Center="7.5 10.5"  RadiusX="1.5"   RadiusY="1.5" />
+                                                <EllipseGeometry Center="1.5 1.5"
+                                                                 RadiusX="1.5"
+                                                                 RadiusY="1.5" />
+                                                <EllipseGeometry Center="1.5 6"
+                                                                 RadiusX="1.5"
+                                                                 RadiusY="1.5" />
+                                                <EllipseGeometry Center="1.5 10.5"
+                                                                 RadiusX="1.5"
+                                                                 RadiusY="1.5" />
+                                                <EllipseGeometry Center="7.5 1.5"
+                                                                 RadiusX="1.5"
+                                                                 RadiusY="1.5" />
+                                                <EllipseGeometry Center="7.5 6"
+                                                                 RadiusX="1.5"
+                                                                 RadiusY="1.5" />
+                                                <EllipseGeometry Center="7.5 10.5"
+                                                                 RadiusX="1.5"
+                                                                 RadiusY="1.5" />
                                             </GeometryGroup>
                                         </Path.Data>
                                     </Path>
                                 </Border>
-                                <ContentPresenter Grid.Column="1"
-                                                  Name="PART_ContentPresenter"
-                                                  Background="Transparent"
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Grid.Column="1"
                                                   Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
                                                   VerticalAlignment="Center"
                                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  Background="Transparent"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
                                                   CornerRadius="{TemplateBinding CornerRadius}" />
                             </Grid>
                         </Border>
-                        <Rectangle Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Height="2" Name="PART_TopIndicator" />
-                        <Rectangle Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Height="2" Name="PART_BottomIndicator"/>
-                        <Rectangle Grid.Row="1" Grid.Column="0" Width="2" Name="PART_LeftIndicator" />
-                        <Rectangle Grid.Row="1" Grid.Column="2" Width="2" Name="PART_RightIndicator" />
+                        <Rectangle Name="PART_TopIndicator"
+                                   Grid.Row="0"
+                                   Grid.Column="0"
+                                   Grid.ColumnSpan="3"
+                                   Height="2" />
+                        <Rectangle Name="PART_BottomIndicator"
+                                   Grid.Row="2"
+                                   Grid.Column="0"
+                                   Grid.ColumnSpan="3"
+                                   Height="2" />
+                        <Rectangle Name="PART_LeftIndicator"
+                                   Grid.Row="1"
+                                   Grid.Column="0"
+                                   Width="2" />
+                        <Rectangle Name="PART_RightIndicator"
+                                   Grid.Row="1"
+                                   Grid.Column="2"
+                                   Width="2" />
                     </Grid>
                 </Border>
-                <Image Grid.Row="2" Name="PART_BottomGhost" IsVisible="False"/>
+                <Image Name="PART_BottomGhost"
+                       Grid.Row="2"
+                       IsVisible="False" />
             </Grid>
         </ControlTemplate>
     </ListBoxItem.Template>

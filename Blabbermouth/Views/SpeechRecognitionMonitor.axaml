@@ -1,11 +1,19 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl x:Class="Blabbermouth.Views.SpeechRecognitionMonitor"
+             xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d"
-             x:Class="Blabbermouth.Views.SpeechRecognitionMonitor">
-  <ScrollViewer Name="OutputScroller" VerticalScrollBarVisibility="Visible" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-    <SelectableTextBlock Background="{DynamicResource ThemeControlLowerColor}" FontFamily="Consolas, Monospace" TextWrapping="Wrap" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="5" Name="MonitorBlock" />
-  </ScrollViewer>
+             mc:Ignorable="d">
+    <ScrollViewer Name="OutputScroller"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
+                  VerticalScrollBarVisibility="Visible">
+        <SelectableTextBlock Name="MonitorBlock"
+                             Padding="5"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             Background="{DynamicResource ThemeControlLowerColor}"
+                             FontFamily="Consolas, Monospace"
+                             TextWrapping="Wrap" />
+    </ScrollViewer>
 </UserControl>
-
