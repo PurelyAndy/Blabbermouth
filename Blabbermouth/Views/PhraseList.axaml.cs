@@ -11,11 +11,11 @@ using Blabbermouth.Windows;
 
 namespace Blabbermouth.Views;
 
-public partial class PhraseList : UserControl
+public sealed partial class PhraseList : UserControl
 {
-    private readonly ObservableCollection<Data.PhraseEntry> _phrases = [];
+    private readonly ObservableCollection<PhraseEntry> _phrases = [];
 
-    public List<Data.PhraseEntry> Phrases => _phrases
+    public List<PhraseEntry> Phrases => _phrases
         .Where(x => !string.IsNullOrWhiteSpace(x.Phrase))
         .ToList();
     public List<string> PhraseTexts => _phrases
@@ -44,55 +44,48 @@ public partial class PhraseList : UserControl
             textBox?.Focus();
             textBox?.SelectAll();
         }, DispatcherPriority.Background);
+
+        MainWindow.SaveLastPhrases();
     }
 
-    private void PhraseRemove(object? sender, Data.PhraseEntry e)
+    private void PhraseRemove(object? sender, PhraseEntry e)
     {
         _phrases.Remove(e);
+        MainWindow.SaveLastPhrases();
     }
 
-    private void MovePhraseUp(object? sender, Data.PhraseEntry e)
+    private void PhraseMoved(object? sender, ItemMovedEventArgs e)
     {
-        int index = _phrases.IndexOf(e);
-        if (index > 0)
-        {
-            _phrases.Move(index, index - 1);
-        }
-    }
-
-    private void MovePhraseDown(object? sender, Data.PhraseEntry e)
-    {
-        int index = _phrases.IndexOf(e);
-        if (index >= 0 && index < _phrases.Count - 1)
-        {
-            _phrases.Move(index, index + 1);
-        }
+        MainWindow.SaveLastPhrases();
     }
 
     private void PhraseEnterPressed(object? sender, RoutedEventArgs e)
     {
         AddClicked(sender, null!);
+        MainWindow.SaveLastPhrases();
     }
 
     private void PhraseLostFocus(object? sender, RoutedEventArgs e)
     {
-        var entry = ((sender as PhraseListItem)!.DataContext as Data.PhraseEntry)!;
+        var entry = ((sender as PhraseListItem)!.DataContext as PhraseEntry)!;
         if (string.IsNullOrWhiteSpace(entry.Phrase))
         {
             _phrases.Remove(entry);
+            MainWindow.SaveLastPhrases();
         }
     }
 
     public void ImportPhrases(string json)
     {
-        var importedPhrases = JsonSerializer.Deserialize<List<Data.PhraseEntry>>(json, JsonContext.Default.ListPhraseEntry);
+        var importedPhrases = JsonSerializer.Deserialize<List<PhraseEntry>>(json, JsonContext.Default.ListPhraseEntry);
         if (importedPhrases == null) return;
 
         _phrases.Clear();
-        foreach (Data.PhraseEntry entry in importedPhrases)
+        foreach (PhraseEntry entry in importedPhrases)
         {
             _phrases.Add(entry);
         }
+        MainWindow.SaveLastPhrases();
     }
 }
 

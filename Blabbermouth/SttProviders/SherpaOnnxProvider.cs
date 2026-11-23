@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using Blabbermouth.Util;
 using SherpaOnnx;
 using SoundFlow.Abstracts.Devices;
@@ -37,7 +36,6 @@ public sealed class SherpaOnnxProvider : ISpeechRecognizerProvider
         {
             if (!_modelPath.Contains("int8") && file.Contains("int8"))
             {
-                Console.WriteLine($"Skipping int8 model file: {file}");
                 continue;
             }
             if (file.Contains("encoder") && file.EndsWith(".onnx"))
@@ -70,7 +68,8 @@ public sealed class SherpaOnnxProvider : ISpeechRecognizerProvider
                 SampleRate = 22050,
                 FeatureDim = 80,
             },
-            DecodingMethod = "modified_beam_search",
+            // TODO: always use modified_beam_search - https://github.com/k2-fsa/sherpa-onnx/issues/4131
+            DecodingMethod = _modelPath.Contains("parakeet-unified") ? "greedy_search" : "modified_beam_search",
             MaxActivePaths = 4,
             EnableEndpoint = 1,
             Rule1MinTrailingSilence = 2.4f,

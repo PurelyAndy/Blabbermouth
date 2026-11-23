@@ -7,7 +7,7 @@ using SoundFlow.Structs;
 
 namespace Blabbermouth.Views;
 
-public partial class AudioConfig : UserControl
+public sealed partial class AudioConfig : UserControl
 {
     public string? SelectedMicDeviceName => GetSelectedAudioDeviceName(MicInputComboBox);
     public string? SelectedSpeakersDeviceName => GetSelectedAudioDeviceName(SpeakersInputComboBox);
@@ -24,7 +24,7 @@ public partial class AudioConfig : UserControl
 
         using MiniAudioEngine engine = new();
 
-        string lastMic = Settings.Get<string>("micDevice") ?? "";
+        string lastMic = Settings.MicDevice;
         bool setToLastMic = false;
         foreach (DeviceInfo device in engine.CaptureDevices)
         {
@@ -44,37 +44,24 @@ public partial class AudioConfig : UserControl
             }
         }
 
-        if (OperatingSystem.IsWindows())
+        string lastSpeaker = Settings.SpeakerDevice;
+        bool setToLastSpeaker = false;
+        foreach (DeviceInfo device in OperatingSystem.IsWindows() ? engine.PlaybackDevices : engine.CaptureDevices)
         {
-            string lastSpeaker = Settings.Get<string>("speakerDevice") ?? "";
-            bool setToLastSpeaker = false;
-            foreach (DeviceInfo device in engine.PlaybackDevices)
-            {
-                SpeakersInputComboBox.Items.Add(new ComboBoxItem
-                {
-                    Content = device.Name,
-                    Tag = device.Name,
-                });
-                if (!string.IsNullOrEmpty(lastSpeaker) && device.Name == lastSpeaker)
-                {
-                    SpeakersInputComboBox.SelectedIndex = SpeakersInputComboBox.Items.Count - 1;
-                    setToLastSpeaker = true;
-                }
-                if (device.IsDefault && !setToLastSpeaker)
-                {
-                    SpeakersInputComboBox.SelectedIndex = SpeakersInputComboBox.Items.Count - 1;
-                }
-            }
-        }
-        else
-        {
-            SpeakersCheckBox.IsEnabled = false;
-            SpeakersInputComboBox.IsEnabled = false;
             SpeakersInputComboBox.Items.Add(new ComboBoxItem
             {
-                Content = "Only works on Windows :(",
-                Tag = null,
+                Content = device.Name,
+                Tag = device.Name,
             });
+            if (!string.IsNullOrEmpty(lastSpeaker) && device.Name == lastSpeaker)
+            {
+                SpeakersInputComboBox.SelectedIndex = SpeakersInputComboBox.Items.Count - 1;
+                setToLastSpeaker = true;
+            }
+            if (device.IsDefault && !setToLastSpeaker)
+            {
+                SpeakersInputComboBox.SelectedIndex = SpeakersInputComboBox.Items.Count - 1;
+            }
         }
 
         if (MicInputComboBox.Items.Count > 0 && MicInputComboBox.SelectedIndex < 0)
@@ -87,8 +74,8 @@ public partial class AudioConfig : UserControl
             SpeakersInputComboBox.SelectedIndex = 0;
         }
 
-        SttManager.ListenToMic = (MicCheckBox.IsChecked = Settings.Get<bool>("useMic")) ?? false;
-        SttManager.ListenToSpeakers = (SpeakersCheckBox.IsChecked = Settings.Get<bool>("useSpeaker")) ?? false;
+        SttManager.ListenToMic = (MicCheckBox.IsChecked = Settings.UseMic) ?? false;
+        SttManager.ListenToSpeakers = (SpeakersCheckBox.IsChecked = Settings.UseSpeaker) ?? false;
     }
 
     private static string? GetSelectedAudioDeviceName(ComboBox comboBox)
@@ -102,28 +89,28 @@ public partial class AudioConfig : UserControl
 
     private void MicCheckBoxChanged(object? sender, RoutedEventArgs e)
     {
-        Settings.Set("useMic", SttManager.ListenToMic = MicCheckBox.IsChecked == true);
+        Settings.UseMic = SttManager.ListenToMic = MicCheckBox.IsChecked == true;
         if (SttManager.Enabled)
             SttManager.UpdateMicRecognizer();
     }
 
     private void SpeakersCheckBoxChanged(object? sender, RoutedEventArgs e)
     {
-        Settings.Set("useSpeaker", SttManager.ListenToSpeakers = SpeakersCheckBox.IsChecked == true);
+        Settings.UseSpeaker = SttManager.ListenToSpeakers = SpeakersCheckBox.IsChecked == true;
         if (SttManager.Enabled)
             SttManager.UpdateSpeakersRecognizer();
     }
 
     private void MicInputChanged(object? sender, SelectionChangedEventArgs e)
     {
-        Settings.Set("micDevice", SelectedMicDeviceName ?? "");
+        Settings.MicDevice = SelectedMicDeviceName ?? "";
         if (SttManager.Enabled)
             SttManager.UpdateMicRecognizer();
     }
 
     private void SpeakersInputChanged(object? sender, SelectionChangedEventArgs e)
     {
-        Settings.Set("speakerDevice", SelectedSpeakersDeviceName ?? "");
+        Settings.SpeakerDevice = SelectedSpeakersDeviceName ?? "";
         if (SttManager.Enabled)
             SttManager.UpdateSpeakersRecognizer();
     }

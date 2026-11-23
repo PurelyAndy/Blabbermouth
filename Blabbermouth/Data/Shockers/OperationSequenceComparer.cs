@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Blabbermouth.Data;
+namespace Blabbermouth.Data.Shockers;
 
 public class OperationSequenceComparer : IEqualityComparer<OperationSequence>
 {

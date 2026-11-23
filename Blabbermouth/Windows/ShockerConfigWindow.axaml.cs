@@ -6,22 +6,26 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Blabbermouth.Core;
 using Blabbermouth.Data;
-using Blabbermouth.Views;
+using Blabbermouth.Data.Shockers;
 using DialogHostAvalonia;
 
 namespace Blabbermouth.Windows;
 
-public partial class ShockerConfigWindow : Window
+public sealed partial class ShockerConfigWindow : Window
 {
     private ObservableCollection<Shocker> ShockerConfigs { get; } = [];
     private ObservableCollection<string> SerialPorts { get; } = [];
+
+    private bool _updatingPortSelections;
 
     public ShockerConfigWindow()
     {
         InitializeComponent();
 
         ShockersListControl.ItemsSource = ShockerConfigs;
-        SerialPortsBox.ItemsSource = SerialPorts;
+        PiShockSerialPortsBox.ItemsSource = SerialPorts;
+        OpenShockSerialPortsBox.ItemsSource = SerialPorts;
+        OpenShockApiUrlBox.Text = Settings.OpenShockApiUrl;
 
         LoadSerialPorts();
         LoadShockers();
@@ -35,7 +39,7 @@ public partial class ShockerConfigWindow : Window
     private void LoadShockers()
     {
         ShockerConfigs.Clear();
-        foreach (Shocker shocker in PiShock.Shockers)
+        foreach (Shocker shocker in ShockerManager.Shockers)
         {
             ShockerConfigs.Add(shocker.Clone());
         }
@@ -43,64 +47,97 @@ public partial class ShockerConfigWindow : Window
 
     private void LoadSerialPorts()
     {
-        SerialPorts.Clear();
+        _updatingPortSelections = true;
 
-        string[] ports = SerialPort.GetPortNames();
-        if (ports.Length == 0)
+        try
         {
-            SerialPorts.Add("No serial ports found.");
-            SerialPorts.Add("Plug your hub in and restart Blabbermouth.");
-        }
-        else
-        {
-            foreach (string port in ports)
+            SerialPorts.Clear();
+
+            string[] ports = SerialPort.GetPortNames();
+            if (ports.Length == 0)
             {
-                SerialPorts.Add(port);
+                SerialPorts.Add("No serial ports found.");
+                SerialPorts.Add("Plug your hub in and click ↺.");
             }
-        }
+            else
+            {
+                foreach (string port in ports)
+                {
+                    SerialPorts.Add(port);
+                }
+            }
 
-        string? savedPort = Settings.Get<string>("serialPort");
-        if (!string.IsNullOrWhiteSpace(savedPort) && SerialPorts.Contains(savedPort))
-        {
-            SerialPortsBox.SelectedItem = savedPort;
+            string savedPiShock = Settings.SerialPortPiShock;
+            string savedOpenShock = Settings.SerialPortOpenShock;
+
+            PiShockSerialPortsBox.SelectedItem = SerialPorts.Contains(savedPiShock) ? savedPiShock : null;
+
+            OpenShockSerialPortsBox.SelectedItem = SerialPorts.Contains(savedOpenShock) && savedOpenShock != savedPiShock ? savedOpenShock : null;
         }
-        else if (SerialPorts.Count > 0)
+        finally
         {
-            SerialPortsBox.SelectedIndex = 0;
+            _updatingPortSelections = false;
         }
     }
 
-    private void SerialPortsBoxSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void PiShockSerialPortsBoxSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        string? selectedPort = SerialPortsBox.SelectedItem as string;
-        if (string.IsNullOrWhiteSpace(selectedPort)
-            || selectedPort.StartsWith("No serial ports")
-            || selectedPort.StartsWith("Plug your hub"))
+        HandleSerialPortSelectionChanged(PiShockSerialPortsBox, OpenShockSerialPortsBox, true);
+    }
+
+    private void OpenShockSerialPortsBoxSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        HandleSerialPortSelectionChanged(OpenShockSerialPortsBox, PiShockSerialPortsBox, false);
+    }
+
+    private void HandleSerialPortSelectionChanged(ComboBox source, ComboBox other, bool isPiShock)
+    {
+        if (_updatingPortSelections) return;
+
+        string? selected = source.SelectedItem as string;
+
+        _updatingPortSelections = true;
+
+        try
         {
-            Settings.Set("serialPort", "");
-            return;
+            if (selected is not null && selected == other.SelectedItem as string)
+            {
+                other.SelectedItem = null;
+            }
+        }
+        finally
+        {
+            _updatingPortSelections = false;
         }
 
-        Settings.Set("serialPort", selectedPort);
+        if (isPiShock)
+        {
+            Settings.SerialPortPiShock = selected ?? "";
+            Settings.SerialPortOpenShock = other.SelectedItem as string ?? "";
+        }
+        else
+        {
+            Settings.SerialPortOpenShock = selected ?? "";
+            Settings.SerialPortPiShock = other.SelectedItem as string ?? "";
+        }
     }
 
     private void AddShockerClicked(object? sender, RoutedEventArgs e)
     {
-        ShockerConfigs.Add(new(string.Empty, string.Empty));
+        ShockerConfigs.Add(new() { HubKind = HubKind.PiShock, ShareCode = "", ApiKey = "" });
     }
 
-    private void RemoveShockerClicked(object? sender, RoutedEventArgs e)
+    private void RemoveShocker(object? sender, Shocker e)
     {
-        if (sender is not Control { DataContext: Shocker shocker }) return;
-        ShockerConfigs.Remove(shocker);
+        ShockerConfigs.Remove(e);
     }
 
     private async void SaveClicked(object? sender, RoutedEventArgs e)
     {
-        PiShock.Shockers.Clear();
+        ShockerManager.Shockers.Clear();
         foreach (Shocker shocker in ShockerConfigs)
         {
-            string? result = PiShock.ValidateShocker(shocker);
+            string? result = ShockerManager.ValidateShocker(shocker);
             if (result is not null)
             {
                 await ShowErrorAsync(result, "Invalid shocker configuration");
@@ -110,16 +147,26 @@ public partial class ShockerConfigWindow : Window
 
         foreach (Shocker shocker in ShockerConfigs)
         {
-            PiShock.Shockers.Add(shocker.Clone());
+            ShockerManager.Shockers.Add(shocker.Clone());
         }
 
-        Settings.Set("shockers", JsonSerializer.Serialize(PiShock.Shockers, JsonContext.Default.ListShocker));
+        Settings.Shockers = ShockerManager.Shockers;
         Close(true);
     }
 
     private void CancelClicked(object? sender, RoutedEventArgs e)
     {
         Close(false);
+    }
+
+    private void RefreshSerialPortsButtonClicked(object? sender, RoutedEventArgs e)
+    {
+        LoadSerialPorts();
+    }
+
+    private void OpenShockApiUrlBox_OnLostFocus(object? sender, RoutedEventArgs e)
+    {
+        Settings.OpenShockApiUrl = ShockerManager.OpenShockApiUrl = OpenShockApiUrlBox.Text ?? "";
     }
 }
 

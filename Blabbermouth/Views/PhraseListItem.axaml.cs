@@ -1,16 +1,21 @@
 using System;
+using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Blabbermouth.Core;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Shockers;
+using Blabbermouth.Util;
 using Blabbermouth.Windows;
 
 namespace Blabbermouth.Views;
 
-public partial class PhraseListItem : UserControl
+public sealed partial class PhraseListItem : UserControl
 {
-    public event EventHandler<PhraseEntry>? MoveUp;
-    public event EventHandler<PhraseEntry>? MoveDown;
+    private PhraseEntry? CurrentPhrase => DataContext as PhraseEntry;
     public event EventHandler<PhraseEntry>? Remove;
     public event EventHandler<RoutedEventArgs>? EnterPressed;
 
@@ -18,9 +23,7 @@ public partial class PhraseListItem : UserControl
     {
         InitializeComponent();
 
-        UpButton.Click += (_, _) => MoveUp?.Invoke(this, (PhraseEntry)DataContext!);
-        DownButton.Click += (_, _) => MoveDown?.Invoke(this, (PhraseEntry)DataContext!);
-        RemoveButton.Click += (_, _) => Remove?.Invoke(this, (PhraseEntry)DataContext!);
+        RemoveButton.Click += (_, _) => Remove?.Invoke(this, CurrentPhrase!);
     }
 
     private void PhraseKeyPressed(object? sender, KeyEventArgs e)
@@ -34,13 +37,14 @@ public partial class PhraseListItem : UserControl
 
     private void ActivationButtonClicked(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not PhraseEntry entry) return;
-        entry.Activation = (Activation)(((int)entry.Activation % 3) + 1);
+        if (CurrentPhrase is not { } entry) return;
+        entry.Activation = entry.Activation.Cycle();
+        MainWindow.SaveLastPhrases();
     }
 
     private async void SequenceButtonClicked(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not PhraseEntry entry) return;
+        if (CurrentPhrase is not { } entry) return;
 
         OperationSequence workingCopy = entry.Operations.Clone();
         SequenceEditorWindow window = new(workingCopy);
@@ -51,10 +55,22 @@ public partial class PhraseListItem : UserControl
         {
             entry.Operations = workingCopy;
         }
+
+        MainWindow.SaveLastPhrases();
     }
 
-    private void SettingsButtonClicked(object? sender, RoutedEventArgs e)
+    private void CollapseButtonClicked(object? sender, RoutedEventArgs e)
     {
         SettingsPanel.IsVisible ^= true;
+
+        CollapseButton.Content = new Path
+        {
+            Data = SettingsPanel.IsVisible
+                ? Geometry.Parse("M 0 0 L 6 6 L 0 12")
+                : Geometry.Parse("M 6 0 L 0 6 L 6 12"),
+            Stroke = Brushes.White,
+            StrokeThickness = 1.5,
+            Stretch = Stretch.Fill,
+        };
     }
 }

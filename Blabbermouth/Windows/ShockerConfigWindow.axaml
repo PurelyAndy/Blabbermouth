@@ -11,11 +11,38 @@
         Title="Shocker Configuration">
     <Grid>
         <Grid RowDefinitions="Auto Auto * Auto" Margin="10">
-            <Grid ColumnDefinitions="Auto * Auto" Margin="0 0 0 10">
-                <TextBlock VerticalAlignment="Center" Text="Serial port:" Margin="0 0 10 0" />
-                <ComboBox Grid.Column="1" Name="SerialPortsBox" SelectionChanged="SerialPortsBoxSelectionChanged" />
-                <Button Grid.Column="2" Name="AddShockerButton" Content="+ Add shocker" Click="AddShockerClicked"
-                        Margin="10 0 0 0" />
+            <Grid ColumnDefinitions="Auto * Auto Auto" RowDefinitions="Auto Auto Auto" Margin="0 0 0 10">
+                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="PiShock Serial Port:" Margin="0 0 10 0" />
+                <ComboBox Grid.Row="0" Grid.Column="1" Name="PiShockSerialPortsBox" PlaceholderText="None" Classes="ontl" SelectionChanged="PiShockSerialPortsBoxSelectionChanged" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="OpenShock Serial Port:" Margin="0 0 10 0" />
+                <ComboBox Grid.Row="1" Grid.Column="1" Name="OpenShockSerialPortsBox" PlaceholderText="None" Classes="unrounded" SelectionChanged="OpenShockSerialPortsBoxSelectionChanged" />
+
+                <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
+                        Name="RefreshSerialPortsButton"
+                        Content="↺"
+                        FontSize="24"
+                        Padding="4 0 4 0"
+                        Margin="0 0 0 0"
+                        Classes="ontr"
+                        Click="RefreshSerialPortsButtonClicked" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="OpenShock API URL:" Margin="0 0 10 0" />
+                <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Name="OpenShockApiUrlBox" Classes="onbtm" LostFocus="OpenShockApiUrlBox_OnLostFocus" />
+
+                <Button Grid.Row="0" Grid.RowSpan="3" Grid.Column="3"
+                        Name="AddShockerButton"
+                        FontSize="22"
+                        Width="100"
+                        Margin="10 0 0 0"
+                        Click="AddShockerClicked">
+                    <Button.Content>
+                        <TextBlock TextWrapping="Wrap" TextAlignment="Center">
+                            Add Shocker
+                        </TextBlock>
+                    </Button.Content>
+                </Button>
+
             </Grid>
 
             <TextBlock Grid.Row="1" Text="Configured shockers:" FontWeight="Bold" Margin="0 0 0 6" />
@@ -30,9 +57,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="0 0 0 10">
-                                <views:ShockerConfig />
-                                <Button Content="Remove shocker" HorizontalAlignment="Right" Margin="0 6 0 0"
-                                        Click="RemoveShockerClicked" />
+                                <views:ShockerConfig Remove="RemoveShocker" />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

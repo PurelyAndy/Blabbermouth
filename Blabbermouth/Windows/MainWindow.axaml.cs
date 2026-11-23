@@ -1,17 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Blabbermouth.Core;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Shockers;
+using Blabbermouth.Data.Speech;
 using Blabbermouth.Util;
 using Blabbermouth.Views;
 using Blabbermouth.Views.ModelSelection;
@@ -21,13 +23,14 @@ using Path = Avalonia.Controls.Shapes.Path;
 
 namespace Blabbermouth.Windows;
 
-public partial class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     public static MainWindow I { get; private set; } = null!;
     private readonly EmbeddedModelSelector _embeddedModelSelector = new();
     private readonly VoskModelSelector _voskModelSelector = new();
     private readonly SherpaOnnxModelSelector _sherpaOnnxModelSelector = new();
     private Grid? _licensesContent;
+    private MenuItem? _selectedModeMenuItem;
 
     public MainWindow()
     {
@@ -51,19 +54,27 @@ public partial class MainWindow : Window
         }
         _embeddedModelSelector.UpdateModels();
 
-        PhraseList.ImportPhrases(Settings.Get<string>("lastPhrases") ?? "[]");
+        PhraseList.ImportPhrases(Settings.Get<string>("lastPhrases") ?? string.Empty);
 
-        SttManager.AllowMultiplePhrases = AllowMultiplePhrasesMenuOption.IsChecked = Settings.Get<bool>("allowMultiplePhrases");
-        SttManager.AllowMultipleOfSamePhrase = AllowMultipleOfSamePhraseMenuOption.IsChecked = Settings.Get<bool>("allowMultipleOfSamePhrase");
-        SttManager.DetectBeforeDoneTalking = DetectBeforeDoneTalkingMenuOption.IsChecked = Settings.Get<bool>("detectBeforeDoneTalking");
+        SttManager.AllowMultiplePhrases = AllowMultiplePhrasesMenuOption.IsChecked = Settings.AllowMultiplePhrases;
+        SttManager.AllowMultipleOfSamePhrase = AllowMultipleOfSamePhraseMenuOption.IsChecked = Settings.AllowMultipleOfSamePhrase;
+        SttManager.DetectBeforeDoneTalking = DetectBeforeDoneTalkingMenuOption.IsChecked = Settings.DetectBeforeDoneTalking;
+        SttManager.NextSequenceMode = Settings.NextSequenceMode;
 
-        string lastModel = Settings.Get<string>("lastModel") ?? "";
-        bool lastModelWasCustom = Settings.Get<bool>("lastModelWasCustom");
+        if (SttManager.NextSequenceMode == NextSequenceMode.Interrupt)
+            InterruptCurrentSequenceMenuOption.IsChecked = true;
+        else
+            WaitForCurrentSequenceMenuOption.IsChecked = true;
+
+        ShockerManager.OpenShockApiUrl = Settings.OpenShockApiUrl;
+
+        string lastModel = Settings.LastModel;
+        bool lastModelWasCustom = Settings.LastModelWasCustom;
 
         switch (SttManager.Kind)
         {
             case SttKind.Embedded:
-                EmbeddedMenuOption.IsChecked = true;
+                _selectedModeMenuItem = EmbeddedMenuOption;
                 if (lastModelWasCustom)
                 {
                     await EmbeddedModelSelector.SetModelToCustom(lastModel);
@@ -88,7 +99,7 @@ public partial class MainWindow : Window
                 }
                 break;
             case SttKind.Vosk:
-                VoskMenuOption.IsChecked = true;
+                _selectedModeMenuItem = VoskMenuOption;
                 if (lastModelWasCustom)
                 {
                     SttManager.Model = new("N/A", lastModel, "N/A");
@@ -107,7 +118,7 @@ public partial class MainWindow : Window
                 }
                 break;
             case SttKind.SherpaOnnx:
-                SherpaOnnxMenuOption.IsChecked = true;
+                _selectedModeMenuItem = SherpaOnnxMenuOption;
                 if (lastModelWasCustom)
                 {
                     SttManager.Model = new("N/A", lastModel, "N/A");
@@ -129,27 +140,42 @@ public partial class MainWindow : Window
                 throw new ArgumentOutOfRangeException(nameof(SttManager.Kind), "Invalid STT kind in settings");
         }
 
-        UpdateMenuItem.IsVisible = await UpdateChecker.ShowUpdateNotificationIfAvailable(Dialog);
+        _selectedModeMenuItem.IsChecked = true;
+
+        //UpdateMenuItem.IsVisible = await UpdateChecker.ShowUpdateNotificationIfAvailable(Dialog);
+        (string Version, string Changelog)? updateInfo = await UpdateChecker.CheckAsync();
+
+        if (updateInfo is not null)
+        {
+            (string newVersion, string changelog) = updateInfo.Value;
+
+            UpdateMenuItem.IsVisible = true;
+            object? result = await DialogHost.Show(new DialogBox(Dialog,
+                $"Version {newVersion} of Blabbermouth is available.\n" +
+                $"Please download it, it probably has important bugfixes.",
+                "Please update.", "Open Download Page", "Show Changelog", "No"), Dialog);
+
+            if (result is "Open Download Page")
+            {
+                await UpdateChecker.OpenLatestVersionPage();
+            }
+            else if (result is "Show Changelog")
+            {
+                object? result2 = await DialogHost.Show(new DialogBox(Dialog,
+                    $"Version {newVersion} Changelog:\n\n{changelog}",
+                    "Changelog", "Open Download Page", "No"), Dialog);
+
+                if (result2 is "Open Download Page")
+                {
+                    await UpdateChecker.OpenLatestVersionPage();
+                }
+            }
+        }
     }
 
-    private async Task ShowModelDialogAsync(ModelSelector selectorControl)
+    private async Task<object?> ShowModelDialogAsync(ModelSelector selectorControl)
     {
-        await DialogHost.Show(selectorControl, DialogNoClickAway);
-    }
-
-    private async Task ShowEmbeddedModelDialogAsync()
-    {
-        await ShowModelDialogAsync(_embeddedModelSelector);
-    }
-
-    private async Task ShowVoskModelDialogAsync()
-    {
-        await ShowModelDialogAsync(_voskModelSelector);
-    }
-
-    private async Task ShowSherpaOnnxModelDialogAsync()
-    {
-        await ShowModelDialogAsync(_sherpaOnnxModelSelector);
+        return await DialogHost.Show(selectorControl, Dialog);
     }
 
     private void CollapseButtonClick(object? sender, RoutedEventArgs e)
@@ -158,8 +184,8 @@ public partial class MainWindow : Window
         CollapseButton.Content = new Path
         {
             Data = CollapsableGrid.IsVisible
-                ? Geometry.Parse("M 0 12 L 64 0 L 128 12")
-                : Geometry.Parse("M 0 0 L 64 12 L 128 0"),
+                ? Geometry.Parse("M 0 0 L 64 12 L 128 0")
+                : Geometry.Parse("M 0 12 L 64 0 L 128 12"),
             Stroke = Brushes.White,
             StrokeThickness = 2,
             Stretch = Stretch.Fill,
@@ -171,7 +197,7 @@ public partial class MainWindow : Window
         SttManager.Enabled = !SttManager.Enabled;
         if (SttManager.Enabled)
         {
-            string? validationError = PiShock.ValidateShockers();
+            string? validationError = ShockerManager.ValidateShockers();
             if (validationError is not null)
             {
                 await ShowErrorAsync(validationError, "Cannot start Blabbermouth");
@@ -196,15 +222,16 @@ public partial class MainWindow : Window
 
     private void ForgetCredentials(object? sender, RoutedEventArgs e)
     {
-        Settings.Set("shockers", "[]");
-        Settings.Set("serialPort", "");
+        Settings.Shockers = [];
+        Settings.SerialPortPiShock = "";
+        Settings.SerialPortOpenShock = "";
     }
 
     private async void ExportPhrases(object? sender, RoutedEventArgs e)
     {
         IStorageFile? file = await StorageProvider.SaveFilePickerAsync(new()
         {
-            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Settings.Get<string>("lastLocation")!),
+            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Settings.LastLocation!),
             FileTypeChoices =
             [
                 new("JSON")
@@ -216,7 +243,7 @@ public partial class MainWindow : Window
 
         if (file == null) return;
 
-        Settings.Set("lastLocation", System.IO.Path.GetDirectoryName(file.Path.LocalPath));
+        Settings.LastLocation = System.IO.Path.GetDirectoryName(file.Path.LocalPath);
         string json = JsonSerializer.Serialize(PhraseList.Phrases, JsonContext.Default.ListPhraseEntry);
         await File.WriteAllTextAsync(file.Path.LocalPath, json);
     }
@@ -225,7 +252,7 @@ public partial class MainWindow : Window
     {
         IReadOnlyList<IStorageFile?> files = await StorageProvider.OpenFilePickerAsync(new()
         {
-            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Settings.Get<string>("lastLocation")!),
+            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Settings.LastLocation!),
             AllowMultiple = false,
             FileTypeFilter =
             [
@@ -239,7 +266,7 @@ public partial class MainWindow : Window
         if (files.Count <= 0 || files[0] == null) return;
 
         IStorageFile file = files[0]!;
-        Settings.Set("lastLocation", System.IO.Path.GetDirectoryName(file.Path.LocalPath));
+        Settings.LastLocation = System.IO.Path.GetDirectoryName(file.Path.LocalPath);
         string json = await File.ReadAllTextAsync(file.Path.LocalPath);
 
         try
@@ -255,20 +282,28 @@ public partial class MainWindow : Window
         }
     }
 
-    private void EmbeddedSpeechModeSelected(object? sender, RoutedEventArgs e)
+    private async Task HandleModeSelectionAsync(MenuItem menuItem, ModelSelector selector)
     {
-        _ = ShowEmbeddedModelDialogAsync();
+        object? result = await ShowModelDialogAsync(selector);
+
+        if (result is null)
+        {
+            menuItem.IsChecked = false;
+            _selectedModeMenuItem?.IsChecked = true;
+        }
+        else
+        {
+            _selectedModeMenuItem = menuItem;
+        }
     }
 
-    private void VoskModeSelected(object? sender, RoutedEventArgs e)
-    {
-        _ = ShowVoskModelDialogAsync();
-    }
+    private async Task ShowEmbeddedModelDialogAsync() => await HandleModeSelectionAsync(EmbeddedMenuOption, _embeddedModelSelector);
+    private async Task ShowVoskModelDialogAsync() => await HandleModeSelectionAsync(VoskMenuOption, _voskModelSelector);
+    private async Task ShowSherpaOnnxModelDialogAsync() => await HandleModeSelectionAsync(SherpaOnnxMenuOption, _sherpaOnnxModelSelector);
 
-    private void SherpaOnnxModeSelected(object? sender, RoutedEventArgs e)
-    {
-        _ = ShowSherpaOnnxModelDialogAsync();
-    }
+    private void EmbeddedSpeechModeSelected(object? sender, RoutedEventArgs e) => _ = ShowEmbeddedModelDialogAsync();
+    private void VoskModeSelected(object? sender, RoutedEventArgs e) => _ = ShowVoskModelDialogAsync();
+    private void SherpaOnnxModeSelected(object? sender, RoutedEventArgs e) => _ = ShowSherpaOnnxModelDialogAsync();
 
     private void ShowLicenses(object? sender, RoutedEventArgs e)
     {
@@ -292,14 +327,14 @@ public partial class MainWindow : Window
                         (byte)(255 * (i++ % 2 == 0 ? 0.1 : 0.2)), 255, 255, 255)),
                     Margin = new(0, 0, 0, 20),
                 };
-                TextBlock name = new()
+                SelectableTextBlock name = new()
                 {
                     Text = keyValuePair.Key,
                     FontWeight = FontWeight.Bold,
                     FontSize = 16,
                     HorizontalAlignment = HorizontalAlignment.Center,
                 };
-                TextBlock license = new()
+                SelectableTextBlock license = new()
                 {
                     Text = keyValuePair.Value,
                     TextWrapping = TextWrapping.Wrap,
@@ -353,30 +388,39 @@ public partial class MainWindow : Window
         await DialogHost.Show(new DialogBox(I.Dialog, message, title, "OK"), I.Dialog);
     }
 
-    public static void CloseDialog()
+    public static void CloseDialog(object? parameter = null)
     {
-        I.DialogNoClickAway.CloseDialogCommand.Execute(null);
+        I.Dialog.CloseDialogCommand.Execute(parameter);
+    }
+
+    public static void FinishDialog()
+    {
+        CloseDialog(new());
+    }
+
+    public static void SaveLastPhrases()
+    {
+        Settings.LastPhrases = I.PhraseList.Phrases;
     }
 
     private void Window_OnClosing(object? sender, WindowClosingEventArgs e)
     {
-        string json = JsonSerializer.Serialize(PhraseList.Phrases, JsonContext.Default.ListPhraseEntry);
-        Settings.Set("lastPhrases", json);
+        SaveLastPhrases();
     }
 
     private void AllowMultiplePhrasesClicked(object? sender, RoutedEventArgs e)
     {
-        SttManager.AllowMultiplePhrases = Settings.Set("allowMultiplePhrases", AllowMultiplePhrasesMenuOption.IsChecked);
+        SttManager.AllowMultiplePhrases = Settings.AllowMultiplePhrases = AllowMultiplePhrasesMenuOption.IsChecked;
     }
 
     private void AllowMultipleOfSamePhraseClicked(object? sender, RoutedEventArgs e)
     {
-        SttManager.AllowMultipleOfSamePhrase = Settings.Set("allowMultipleOfSamePhrase", AllowMultipleOfSamePhraseMenuOption.IsChecked);
+        SttManager.AllowMultipleOfSamePhrase = Settings.AllowMultipleOfSamePhrase = AllowMultipleOfSamePhraseMenuOption.IsChecked;
     }
 
     private void DetectBeforeDoneTalkingClicked(object? sender, RoutedEventArgs e)
     {
-        SttManager.DetectBeforeDoneTalking = Settings.Set("detectBeforeDoneTalking", DetectBeforeDoneTalkingMenuOption.IsChecked);
+        SttManager.DetectBeforeDoneTalking = Settings.DetectBeforeDoneTalking = DetectBeforeDoneTalkingMenuOption.IsChecked;
     }
 
     private async void UpdateClicked(object? sender, RoutedEventArgs e)
@@ -390,24 +434,49 @@ public partial class MainWindow : Window
         await window.ShowDialog<bool>(this);
     }
 
-    private void LoadShockersFromSettings()
+    private static void LoadShockersFromSettings()
     {
-        string json = Settings.Get<string>("shockers") ?? "[]";
-        List<Shocker>? shockers = JsonSerializer.Deserialize(json, JsonContext.Default.ListShocker);
+        ShockerManager.Shockers.Clear();
+        ShockerManager.Shockers.AddRange(Settings.Shockers);
+    }
 
-        PiShock.Shockers.Clear();
-        if (shockers is not null)
+    private static void SaveShockersToSettings()
+    {
+        Settings.Shockers = ShockerManager.Shockers;
+        if (ShockerManager.SerialPortPS is { IsOpen: true })
         {
-            PiShock.Shockers.AddRange(shockers);
+            Settings.SerialPortPiShock = ShockerManager.SerialPortPS.PortName;
+        }
+        if (ShockerManager.SerialPortOS is { IsOpen: true })
+        {
+            Settings.SerialPortOpenShock = ShockerManager.SerialPortOS.PortName;
         }
     }
 
-    private void SaveShockersToSettings()
+    private void Dialog_OnKeyDown(object? sender, KeyEventArgs e)
     {
-        Settings.Set("shockers", JsonSerializer.Serialize(PiShock.Shockers, JsonContext.Default.ListShocker));
-        if (PiShock.SerialPort is { IsOpen: true })
+        if (e.Key == Key.Escape)
         {
-            Settings.Set("serialPort", PiShock.SerialPort.PortName);
+            CloseDialog();
         }
+    }
+
+    private void EStopClicked(object? sender, RoutedEventArgs e)
+    {
+        ShockerManager.Operate(50, 100, ShockerAction.End);
+    }
+
+    private void InterruptSequenceClicked(object? sender, RoutedEventArgs e)
+    {
+        SttManager.NextSequenceMode = Settings.NextSequenceMode = NextSequenceMode.Interrupt;
+        InterruptCurrentSequenceMenuOption.IsChecked = true;
+        WaitForCurrentSequenceMenuOption.IsChecked = false;
+    }
+
+    private void WaitForSequenceClicked(object? sender, RoutedEventArgs e)
+    {
+        SttManager.NextSequenceMode = Settings.NextSequenceMode = NextSequenceMode.Wait;
+        WaitForCurrentSequenceMenuOption.IsChecked = true;
+        InterruptCurrentSequenceMenuOption.IsChecked = false;
     }
 }

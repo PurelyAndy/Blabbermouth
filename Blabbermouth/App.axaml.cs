@@ -12,7 +12,7 @@ using Blabbermouth.Windows;
 
 namespace Blabbermouth;
 
-public class App : Application
+public sealed class App : Application
 {
     public override void Initialize()
     {
@@ -75,18 +75,29 @@ public class App : Application
             {
                 MainWindow.I.Clipboard!.SetTextAsync(ex.ToString());
             };
+            Grid.SetRow(copyButton, 1);
             Window errorWindow = new()
             {
                 Title = "An error occurred",
-                Content = new StackPanel
+                Content = new Grid
                 {
+                    RowDefinitions =
+                    {
+                        new(GridLength.Star),
+                        new(GridLength.Auto),
+                    },
                     Children =
                     {
-                        new SelectableTextBlock
+                        new ScrollViewer
                         {
-                            Text = ex.ToString(),
-                            TextWrapping = TextWrapping.Wrap,
-                            Margin = new(10),
+                            Content = new SelectableTextBlock
+                            {
+                                Text = ex.ToString(),
+                                TextWrapping = TextWrapping.Wrap,
+                                Margin = new(10),
+                                VerticalAlignment = VerticalAlignment.Stretch,
+                                Background = Brushes.Transparent,
+                            },
                         },
                         copyButton,
                     },

@@ -1,0 +1,136 @@
+<ListBoxItem xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="using:Blabbermouth.Views"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="30"
+             x:Class="Blabbermouth.Views.ReorderableListBoxItem"
+             DragDrop.AllowDrop="True">
+
+    <ListBoxItem.Template>
+        <ControlTemplate TargetType="views:ReorderableListBoxItem">
+            <Grid RowDefinitions="Auto * Auto">
+                <Image Grid.Row="0" Name="PART_TopGhost" IsVisible="False" />
+                <Border Grid.Row="1" CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid RowDefinitions="Auto * Auto" ColumnDefinitions="Auto * Auto">
+                        <Border Grid.Row="1" Grid.Column="1" Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                BoxShadow="{TemplateBinding Border.BoxShadow}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <Grid ColumnDefinitions="Auto *">
+                                <Border Grid.Column="0"
+                                       Name="PART_Handle"
+                                       Background="Transparent"
+                                       Cursor="SizeNorthSouth"
+                                       Padding="4">
+                                    <Path IsHitTestVisible="False"
+                                          StrokeThickness="0"
+                                          Fill="{DynamicResource ThemeBorderHighBrush}"
+                                          Stretch="None"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center">
+                                        <Path.Data>
+                                            <GeometryGroup>
+                                                <EllipseGeometry Center="1.5 1.5"   RadiusX="1.5"   RadiusY="1.5" />
+                                                <EllipseGeometry Center="1.5 6"     RadiusX="1.5"   RadiusY="1.5" />
+                                                <EllipseGeometry Center="1.5 10.5"  RadiusX="1.5"   RadiusY="1.5" />
+                                                <EllipseGeometry Center="7.5 1.5"   RadiusX="1.5"   RadiusY="1.5" />
+                                                <EllipseGeometry Center="7.5 6"     RadiusX="1.5"   RadiusY="1.5" />
+                                                <EllipseGeometry Center="7.5 10.5"  RadiusX="1.5"   RadiusY="1.5" />
+                                            </GeometryGroup>
+                                        </Path.Data>
+                                    </Path>
+                                </Border>
+                                <ContentPresenter Grid.Column="1"
+                                                  Name="PART_ContentPresenter"
+                                                  Background="Transparent"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  CornerRadius="{TemplateBinding CornerRadius}" />
+                            </Grid>
+                        </Border>
+                        <Rectangle Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Height="2" Name="PART_TopIndicator" />
+                        <Rectangle Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Height="2" Name="PART_BottomIndicator"/>
+                        <Rectangle Grid.Row="1" Grid.Column="0" Width="2" Name="PART_LeftIndicator" />
+                        <Rectangle Grid.Row="1" Grid.Column="2" Width="2" Name="PART_RightIndicator" />
+                    </Grid>
+                </Border>
+                <Image Grid.Row="2" Name="PART_BottomGhost" IsVisible="False"/>
+            </Grid>
+        </ControlTemplate>
+    </ListBoxItem.Template>
+    <ListBoxItem.Styles>
+        <Style Selector="ListBoxItem /template/ #PART_Handle:pointerover Path">
+            <Setter Property="Fill" Value="{DynamicResource ThemeForegroundBrush}" />
+        </Style>
+
+        <Style Selector="ListBoxItem:dragging">
+            <Setter Property="Opacity" Value="0.3" />
+        </Style>
+        <Style Selector="ListBox:ghost-drag-style ListBoxItem:dragging">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="ListBoxItem /template/ Rectangle">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="Fill" Value="{DynamicResource ThemeAccentBrush}" />
+        </Style>
+
+        <Style Selector="ListBoxItem:drag-top /template/ Rectangle#PART_TopIndicator">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="ListBoxItem:drag-top /template/ Border#PART_Border">
+            <Setter Property="Margin" Value="0 -2 0 0" />
+        </Style>
+        <Style Selector="ListBoxItem:drag-bottom /template/ Rectangle#PART_BottomIndicator">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="ListBoxItem:drag-bottom /template/ Border#PART_Border">
+            <Setter Property="Margin" Value="0 0 0 -2" />
+        </Style>
+        <Style Selector="ListBoxItem:drag-full /template/ Rectangle">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="ListBoxItem:drag-full /template/ Border#PART_Border">
+            <Setter Property="Margin" Value="-2 -2 -2 -2" />
+        </Style>
+
+        <Style Selector="ListBoxItem:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ThemeControlHighlightMidBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush4}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected:focus /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush3}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush3}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected:focus:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush2}" />
+        </Style>
+
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBoxItem:selected:focus /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBoxItem:selected:focus:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </ListBoxItem.Styles>
+</ListBoxItem>

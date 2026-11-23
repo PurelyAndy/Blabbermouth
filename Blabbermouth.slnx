@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="Blabbermouth.Attributes/Blabbermouth.Attributes.csproj" />
+  <Project Path="Blabbermouth.Generators/Blabbermouth.Generators.csproj" />
   <Project Path="Blabbermouth/Blabbermouth.csproj" />
   <Project Path="Vosk.Native.Fix/Vosk.Native.Fix.csproj" />
 </Solution>

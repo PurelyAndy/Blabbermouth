@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using Blabbermouth.Core;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Speech;
 using Blabbermouth.Windows;
 
 namespace Blabbermouth.Views.ModelSelection;
@@ -32,10 +34,10 @@ public sealed class VoskModelSelector : ModelSelector
             SttManager.Kind = Kind;
             SttManager.ResetRecognizers();
 
-            Settings.Set("lastModel", CustomModelPathValue);
-            Settings.Set("lastModelWasCustom", true);
+            Settings.LastModel = CustomModelPathValue;
+            Settings.LastModelWasCustom = true;
 
-            MainWindow.CloseDialog();
+            MainWindow.FinishDialog();
             return;
         }
 
@@ -43,32 +45,46 @@ public sealed class VoskModelSelector : ModelSelector
 
         DownloadableModel model = Models[selectedModel];
 
-        ContinueButton.IsEnabled = false;
         if (!model.IsPresent)
         {
             DownloadProgressBar.Value = 0;
+            StartDownload();
+            DownloadCts = new CancellationTokenSource();
             try
             {
-                await model.DownloadAndExtractAsync(progress => 
-                    { Dispatcher.UIThread.Post(() => { DownloadProgressBar.Value = progress * 100; }); });
+                await model.DownloadAndExtractAsync(progress =>
+                    { Dispatcher.UIThread.Post(() => { DownloadProgressBar.Value = progress * 100; }); },
+                    DownloadCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                EndDownload();
+                return;
             }
             catch (Exception ex)
             {
                 await MainWindow.ShowErrorAsync(
                     $"Failed to download and extract the model:\n{ex}",
                     "Error");
-                ContinueButton.IsEnabled = true;
+                EndDownload();
                 return;
             }
+            finally
+            {
+                DownloadCts.Dispose();
+                DownloadCts = null;
+            }
+            EndDownload();
         }
 
         SttManager.Model = new("N/A", model.DirectoryPath, "N/A");
         SttManager.Kind = Kind;
         SttManager.ResetRecognizers();
 
-        Settings.Set("lastModel", selectedModel);
-        ContinueButton.IsEnabled = true;
-        MainWindow.CloseDialog();
+        Settings.LastModel = selectedModel;
+        Settings.LastModelWasCustom = false;
+
+        MainWindow.FinishDialog();
     }
 
     #region Model download links

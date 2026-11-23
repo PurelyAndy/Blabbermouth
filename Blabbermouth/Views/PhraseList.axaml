@@ -7,20 +7,17 @@
              mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="250"
              x:Class="Blabbermouth.Views.PhraseList">
     <Grid RowDefinitions="Auto *">
-        <DockPanel Grid.Row="0">
-            <TextBlock DockPanel.Dock="Left" Text="Activation Phrases" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="5 0 0 0" />
+        <DockPanel Grid.Row="0" Margin="4">
+            <TextBlock DockPanel.Dock="Left" Text="Activation Phrases" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Left" />
             <Button DockPanel.Dock="Right" Content="+" Click="AddClicked" FontSize="24" FontWeight="Bold" HorizontalAlignment="Right" Width="40" />
         </DockPanel>
-        <ListBox Name="PhrasesBox" Grid.Row="1">
-            <ListBox.Styles>
-                <Style Selector="ListBoxItem"> <Setter Property="Padding" Value="0" /> </Style>
-            </ListBox.Styles>
-            <ListBox.ItemTemplate>
+        <views:ReorderableListBox Name="PhrasesBox" Grid.Row="1" ItemMoved="PhraseMoved">
+            <views:ReorderableListBox.ItemTemplate>
                 <DataTemplate DataType="data:PhraseEntry">
-                    <views:PhraseListItem LostFocus="PhraseLostFocus" EnterPressed="PhraseEnterPressed" Remove="PhraseRemove" MoveUp="MovePhraseUp" MoveDown="MovePhraseDown" />
+                    <views:PhraseListItem LostFocus="PhraseLostFocus" EnterPressed="PhraseEnterPressed" Remove="PhraseRemove" />
                 </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+            </views:ReorderableListBox.ItemTemplate>
+        </views:ReorderableListBox>
     </Grid>
 </UserControl>
 

@@ -14,41 +14,46 @@
         Title="Blabbermouth"
         x:DataType="windows:MainWindow">
     <Grid>
-        <Grid RowDefinitions="Auto * 4 70 37 Auto">
+        <Grid RowDefinitions="Auto * 4 70 40 Auto">
             <Menu Grid.Row="0">
-                <MenuItem Header="Phrases" Background="#FF505050" Padding="4 2" BorderThickness="0">
+                <MenuItem Header="Phrases">
                     <MenuItem Header="Export to File" Padding="0" Click="ExportPhrases" />
                     <MenuItem Header="Import from File" Padding="0" Click="ImportPhrases" />
                 </MenuItem>
-                <MenuItem Header="Shockers" Background="#FF505050" Padding="4 2" BorderThickness="0">
+                <MenuItem Header="Shockers">
                     <MenuItem Header="Save" Padding="0" Click="SaveCredentials" />
                     <MenuItem Header="Forget" Padding="0" Click="ForgetCredentials" />
                 </MenuItem>
-                <MenuItem Header="Mode" Background="#FF505050" Padding="4 2" BorderThickness="0">
+                <MenuItem Header="Mode">
                     <MenuItem Name="EmbeddedMenuOption" Header="Embedded Speech (recommended)" ToggleType="Radio" GroupName="Mode" Padding="0" Click="EmbeddedSpeechModeSelected" />
                     <MenuItem Name="VoskMenuOption" Header="Vosk" ToggleType="Radio" GroupName="Mode" Padding="0" Click="VoskModeSelected" />
                     <MenuItem Name="SherpaOnnxMenuOption" Header="sherpa-onnx" ToggleType="Radio" GroupName="Mode" Padding="0" Click="SherpaOnnxModeSelected" />
                 </MenuItem>
-                <MenuItem Header="Settings" Background="#FF505050" Padding="4 2" BorderThickness="0">
+                <MenuItem Header="Settings">
                     <MenuItem Name="AllowMultiplePhrasesMenuOption" ToggleType="CheckBox" Header="Allow Multiple Phrases Per Sentence" Padding="0" Click="AllowMultiplePhrasesClicked" />
-                    <MenuItem Name="AllowMultipleOfSamePhraseMenuOption" ToggleType="CheckBox" Header="Allow Multiple Of Same Phrase Per Sentence" Padding="0" Click="AllowMultipleOfSamePhraseClicked" />
+                    <MenuItem Name="AllowMultipleOfSamePhraseMenuOption" ToggleType="CheckBox" Header="Allow Multiple of Same Phrase Per Sentence" Padding="0" Click="AllowMultipleOfSamePhraseClicked" />
                     <MenuItem Name="DetectBeforeDoneTalkingMenuOption" ToggleType="CheckBox" Header="Detect Before Done Talking" Padding="0" Click="DetectBeforeDoneTalkingClicked" />
+                    <MenuItem Header="When a Sequence Executes During Another Sequence" Padding="0">
+                        <MenuItem Name="WaitForCurrentSequenceMenuOption" ToggleType="Radio" GroupName="SequenceExecution" Header="Wait for Current Sequence to Complete" Padding="0" Click="WaitForSequenceClicked" />
+                        <MenuItem Name="InterruptCurrentSequenceMenuOption" ToggleType="Radio" GroupName="SequenceExecution" Header="Interrupt Current Sequence" Padding="0" Click="InterruptSequenceClicked" />
+                    </MenuItem>
                 </MenuItem>
-                <MenuItem Header="Licenses" Background="#FF505050" Padding="4 2" BorderThickness="0" Click="ShowLicenses" />
-                <MenuItem Header="About" Background="#FF505050" Padding="4 2" BorderThickness="0" Click="AboutClicked" />
-                <MenuItem Name="UpdateMenuItem" Header="Update" Background="#FF808050" IsVisible="False" Click="UpdateClicked" />
+                <MenuItem Header="Licenses" Click="ShowLicenses" />
+                <MenuItem Header="About" Click="AboutClicked" />
+                <MenuItem Name="UpdateMenuItem" Header="Update" Classes="update" IsVisible="False" Click="UpdateClicked" />
             </Menu>
             <views:PhraseList Name="PhraseList" Grid.Row="1" />
             <GridSplitter Grid.Row="2" />
             <views:SpeechRecognitionMonitor Name="Monitor" Grid.Row="3" />
-            <Button Grid.Row="4" Name="StartStopButton" Content="Start Blabbermouth" FontSize="18" FontWeight="Bold" HorizontalAlignment="Stretch" Margin="0 0 0 5" Click="StartStopButtonClicked" />
+            <Button Grid.Row="4" Name="StartStopButton" Content="Start Blabbermouth" FontSize="18" FontWeight="Bold" HorizontalAlignment="Stretch" Margin="4" Padding="0" Click="StartStopButtonClicked" />
             <Grid Row="5" RowDefinitions="Auto Auto">
-                <Grid Grid.Row="0" Name="CollapsableGrid" IsVisible="True" ColumnDefinitions="* *">
-                    <views:AudioConfig Name="AudioConfig" Grid.Column="0" HorizontalAlignment="Stretch" Margin="5 10 5 5" />
-                    <Button Grid.Column="1" Name="ShockerConfigButton" Content="Configure Shockers" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="5 10 5 5" Click="ShockerConfigButtonClicked" />
+                <Grid Grid.Row="0" Name="CollapsableGrid" Height="110" IsVisible="True" ColumnDefinitions="* *" RowDefinitions="* 2*" Margin="4 0 4 4">
+                    <views:AudioConfig Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Name="AudioConfig" HorizontalAlignment="Stretch" Margin="0 0 2 0" />
+                    <Button Grid.Row="0" Grid.Column="1" Name="ShockerConfigButton" Content="Configure Shockers" FontSize="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="2 0 0 2" Click="ShockerConfigButtonClicked" />
+                    <Button Grid.Row="1" Grid.Column="1" Name="EStopButton" Content="Emergency Stop" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="2 2 0 0" FontSize="24" Classes="danger" FontWeight="Bold" Click="EStopClicked" />
                 </Grid>
-                <Button Grid.Row="1" Name="CollapseButton" HorizontalAlignment="Stretch" Margin="0 0 0 0" Click="CollapseButtonClick">
-                    <Path Data="M 0 12 L 64 0 L 128 12"
+                <Button Grid.Row="1" Name="CollapseButton" HorizontalAlignment="Stretch" Click="CollapseButtonClick">
+                    <Path Data="M 0 0 L 64 12 L 128 0"
                           Stroke="White"
                           StrokeThickness="2"
                           Stretch="Fill" />
@@ -58,7 +63,7 @@
         <dialogHost:DialogHost Name="DialogNoClickAway" CloseOnClickAway="False" Height="1000" Width="1000">
             <dialogHost:DialogHost.DialogContent />
         </dialogHost:DialogHost>
-        <dialogHost:DialogHost Name="Dialog" CloseOnClickAway="True" Height="1000">
+        <dialogHost:DialogHost Name="Dialog" KeyDown="Dialog_OnKeyDown" CloseOnClickAway="True" Height="1000">
             <dialogHost:DialogHost.DialogContent />
         </dialogHost:DialogHost>
     </Grid>

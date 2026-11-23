@@ -6,5 +6,166 @@
     <Application.Styles>
         <SimpleTheme />
         <dialogHostAvalonia:DialogHostStyles />
+
+        <Style Selector="Menu > MenuItem">
+            <Setter Property="Background" Value="{DynamicResource ThemeControlMidBrush}" />
+            <Setter Property="Padding" Value="4 2" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Style Selector="^.update">
+                <Setter Property="Background" Value="#FF808050" />
+            </Style>
+        </Style>
+
+        <Style Selector="ListBox">
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        </Style>
+
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0 1 0 1" />
+        </Style>
+        <Style Selector="ListBoxItem:nth-child(1)">
+            <Setter Property="Padding" Value="0 0 0 1" />
+        </Style>
+        <Style Selector="ListBoxItem:nth-last-child(1)">
+            <Setter Property="Padding" Value="0 1 0 0" />
+        </Style>
+        <Style Selector="ListBoxItem:nth-child(1):nth-last-child(1)">
+            <Setter Property="Padding" Value="0" />
+        </Style>
+
+        <Style Selector="ComboBox:dropdownopen">
+            <Setter Property="CornerRadius" Value="3 3 0 0" />
+            <Style Selector="^.unrounded, ^.notop, ^.onbtm, ^.onbr"><Setter Property="CornerRadius" Value="0"/></Style>
+            <Style Selector="^.notl, ^.nolft, ^.onrgt"><Setter Property="CornerRadius" Value="0 3 0 0"/></Style>
+            <Style Selector="^.notr, ^.norgt, ^.onlft"><Setter Property="CornerRadius" Value="3 0 0 0"/></Style>
+            <Style Selector="^.nobr, ^.nobl, ^.nobtm, ^.ontop"><Setter Property="CornerRadius" Value="3 3 0 0"/></Style>
+            <Style Selector="^ /template/ #PART_Popup Border">
+                <Setter Property="CornerRadius" Value="0 0 3 3" />
+            </Style>
+        </Style>
+
+        <Style Selector="Button, TextBox, CheckBox, ComboBox, NumericUpDown">
+            <Setter Property="CornerRadius" Value="3" />
+            <Style Selector="^.unrounded"><Setter Property="CornerRadius" Value="0"/></Style>
+            <Style Selector="^.notl"><Setter Property="CornerRadius" Value="0 3 3 3"/></Style>
+            <Style Selector="^.notr"><Setter Property="CornerRadius" Value="3 0 3 3"/></Style>
+            <Style Selector="^.nobr"><Setter Property="CornerRadius" Value="3 3 0 3"/></Style>
+            <Style Selector="^.nobl"><Setter Property="CornerRadius" Value="3 3 3 0"/></Style>
+            <Style Selector="^.notop, ^.onbtm"><Setter Property="CornerRadius" Value="0 0 3 3"/></Style>
+            <Style Selector="^.nobtm, ^.ontop"><Setter Property="CornerRadius" Value="3 3 0 0"/></Style>
+            <Style Selector="^.norgt, ^.onlft"><Setter Property="CornerRadius" Value="3 0 0 3"/></Style>
+            <Style Selector="^.nolft, ^.onrgt"><Setter Property="CornerRadius" Value="0 3 3 0"/></Style>
+            <Style Selector="^.ontl"><Setter Property="CornerRadius" Value="3 0 0 0"/></Style>
+            <Style Selector="^.ontr"><Setter Property="CornerRadius" Value="0 3 0 0"/></Style>
+            <Style Selector="^.onbr"><Setter Property="CornerRadius" Value="0 0 3 0"/></Style>
+            <Style Selector="^.onbl"><Setter Property="CornerRadius" Value="0 0 0 3"/></Style>
+        </Style>
+
+        <Style Selector="Button.X">
+            <Setter Property="TextBlock.TextAlignment" Value="Right" />
+            <Setter Property="Content" Value="❌" />
+        </Style>
+
+        <Style Selector="Button.colored">
+            <Setter Property="Background" Value="{DynamicResource HighlightBrush}" />
+        </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="{DynamicResource RedBrush}" />
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource RedBrush2}" />
+            </Style>
+        </Style>
+        <Style Selector="Button.good">
+            <Setter Property="Background" Value="{DynamicResource GreenBrush}" />
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource GreenBrush2}" />
+            </Style>
+        </Style>
+
+        <Style Selector="TextBox.revealPasswordButton">
+            <Setter Property="InnerRightContent">
+                <Template>
+                    <ToggleButton x:CompileBindings="False"
+                                  IsChecked="{Binding $parent[TextBox].RevealPassword, Mode=TwoWay}"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  Padding="6,0"
+                                  Cursor="Hand"
+                                  Focusable="False">
+                        <ToggleButton.Styles>
+                            <Style Selector="ToggleButton:pointerover /template/ ContentPresenter,
+                                             ToggleButton:pressed /template/ ContentPresenter,
+                                             ToggleButton:checked /template/ ContentPresenter">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderBrush" Value="Transparent" />
+                            </Style>
+                        </ToggleButton.Styles>
+
+                        <Panel>
+                            <PathIcon Width="16" Height="16"
+                                      IsVisible="{Binding !$parent[ToggleButton].IsChecked}"
+                                      Data="M 12 9 A 3 3 0 0 0 9 12 A 3 3 0 0 0 12 15 A 3 3 0 0 0 15 12 A 3 3 0 0 0 12 9 M 12 17 A 5 5 0 0 1 7 12 A 5 5 0 0 1 12 7 A 5 5 0 0 1 17 12 A 5 5 0 0 1 12 17 M 12 4.5 C 7 4.5 2.73 7.61 1 12 C 2.73 16.39 7 19.5 12 19.5 C 17 19.5 21.27 16.39 23 12 C 21.27 7.61 17 4.5 12 4.5 Z" />
+
+                            <PathIcon Width="16" Height="16"
+                                      IsVisible="{Binding $parent[ToggleButton].IsChecked}"
+                                      Data="M 11 17.5 C 7.2 17.5 3.8 15.4 2.2 12 L 0.5 12.8 C 1.4 14.7 2.9 16.4 4.7 17.5 L 3.3 19.9 L 5 20.9 L 6.5 18.4 C 7.9 19 9.4 19.4 11 19.5 V 22 H 13 V 19.5 C 14.6 19.4 16.1 19 17.5 18.4 L 19 20.9 L 20.7 19.9 L 19.3 17.5 C 21.1 16.4 22.6 14.7 23.5 12.8 L 21.8 12 C 20.2 15.4 16.8 17.5 13 17.5 H 11 Z" />
+                        </Panel>
+                    </ToggleButton>
+                </Template>
+            </Setter>
+        </Style>
     </Application.Styles>
+    <Application.Resources>
+        <Color x:Key="ThemeBackgroundColor">#FF1A1A29</Color>
+        <Color x:Key="ThemeBorderLowColor">#FF706F85</Color>
+        <Color x:Key="ThemeBorderMidColor">#FF9291A5</Color>
+        <Color x:Key="ThemeBorderHighColor">#FFEBEBFC</Color>
+        <Color x:Key="ThemeControlLowerColor">#FF151521</Color>
+        <Color x:Key="ThemeControlLowColor">#FF1A1A29</Color>
+        <Color x:Key="ThemeControlMidColor">#FF363549</Color>
+        <Color x:Key="ThemeControlMidHighColor">#FF52506C</Color>
+        <Color x:Key="ThemeControlHighColor">#FF706F85</Color>
+        <Color x:Key="ThemeControlVeryHighColor">#FFEBEBFC</Color>
+        <Color x:Key="ThemeControlHighlightLowColor">#FF9A9AAD</Color>
+        <Color x:Key="ThemeControlHighlightMidColor">#FF727187</Color>
+        <Color x:Key="ThemeControlHighlightHighColor">#FF363549</Color>
+        <Color x:Key="ThemeForegroundColor">#FFEAEAFF</Color>
+        <Color x:Key="ThemeForegroundLowColor">#FF706F85</Color>
+        <Color x:Key="HighlightColor">#FF8545FA</Color>
+        <Color x:Key="HighlightColor2">#FF503985</Color>
+        <Color x:Key="ThemeAccentColor">#CC8545FA</Color>
+        <Color x:Key="ThemeAccentColor2">#998545FA</Color>
+        <Color x:Key="ThemeAccentColor3">#668545FA</Color>
+        <Color x:Key="ThemeAccentColor4">#338545FA</Color>
+        <Color x:Key="RedColor">#FFD50F2B</Color>
+        <Color x:Key="RedColor2">#FFB80E24</Color>
+        <Color x:Key="GreenColor">#FF008D42</Color>
+        <Color x:Key="GreenColor2">#FF007A37</Color>
+
+        <SolidColorBrush x:Key="ThemeBackgroundBrush" Color="{StaticResource ThemeBackgroundColor}" />
+        <SolidColorBrush x:Key="ThemeBorderLowBrush" Color="{StaticResource ThemeBorderLowColor}" />
+        <SolidColorBrush x:Key="ThemeBorderMidBrush" Color="{StaticResource ThemeBorderMidColor}" />
+        <SolidColorBrush x:Key="ThemeBorderHighBrush" Color="{StaticResource ThemeBorderHighColor}" />
+        <SolidColorBrush x:Key="ThemeControlLowerBrush" Color="{StaticResource ThemeControlLowColor}" />
+        <SolidColorBrush x:Key="ThemeControlLowBrush" Color="{StaticResource ThemeControlLowColor}" />
+        <SolidColorBrush x:Key="ThemeControlMidBrush" Color="{StaticResource ThemeControlMidColor}" />
+        <SolidColorBrush x:Key="ThemeControlMidHighBrush" Color="{StaticResource ThemeControlMidHighColor}" />
+        <SolidColorBrush x:Key="ThemeControlHighBrush" Color="{StaticResource ThemeControlHighColor}" />
+        <SolidColorBrush x:Key="ThemeControlVeryHighBrush" Color="{StaticResource ThemeControlVeryHighColor}" />
+        <SolidColorBrush x:Key="ThemeControlHighlightLowBrush" Color="{StaticResource ThemeControlHighlightLowColor}" />
+        <SolidColorBrush x:Key="ThemeControlHighlightMidBrush" Color="{StaticResource ThemeControlHighlightMidColor}" />
+        <SolidColorBrush x:Key="ThemeControlHighlightHighBrush" Color="{StaticResource ThemeControlHighlightHighColor}" />
+        <SolidColorBrush x:Key="ThemeForegroundBrush" Color="{StaticResource ThemeForegroundColor}" />
+        <SolidColorBrush x:Key="ThemeForegroundLowBrush" Color="{StaticResource ThemeForegroundLowColor}" />
+        <SolidColorBrush x:Key="HighlightBrush" Color="{StaticResource HighlightColor}" />
+        <SolidColorBrush x:Key="HighlightBrush2" Color="{StaticResource HighlightColor2}" />
+        <SolidColorBrush x:Key="ThemeAccentBrush" Color="{StaticResource ThemeAccentColor}" />
+        <SolidColorBrush x:Key="ThemeAccentBrush2" Color="{StaticResource ThemeAccentColor2}" />
+        <SolidColorBrush x:Key="ThemeAccentBrush3" Color="{StaticResource ThemeAccentColor3}" />
+        <SolidColorBrush x:Key="ThemeAccentBrush4" Color="{StaticResource ThemeAccentColor4}" />
+        <SolidColorBrush x:Key="RedBrush" Color="{StaticResource RedColor}" />
+        <SolidColorBrush x:Key="RedBrush2" Color="{StaticResource RedColor2}" />
+        <SolidColorBrush x:Key="GreenBrush" Color="{StaticResource GreenColor}" />
+        <SolidColorBrush x:Key="GreenBrush2" Color="{StaticResource GreenColor2}" />
+    </Application.Resources>
 </Application>

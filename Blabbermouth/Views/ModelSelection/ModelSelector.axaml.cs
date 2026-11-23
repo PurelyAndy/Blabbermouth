@@ -1,16 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Blabbermouth.Core;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Speech;
 
 namespace Blabbermouth.Views.ModelSelection;
 
 public partial class ModelSelector : UserControl
 {
+    protected CancellationTokenSource? DownloadCts;
+
     protected string? SelectedModelName => ModelSelect.SelectedItem as string;
     protected string CustomModelPathValue => CustomModelPath.Text ?? string.Empty;
 
@@ -21,10 +26,44 @@ public partial class ModelSelector : UserControl
         CustomPathHintText.IsVisible = false;
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        DownloadCts?.Dispose();
+        DownloadCts = null;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        DownloadCts?.Cancel();
+        DownloadCts?.Dispose();
+        DownloadCts = null;
+    }
+
     protected virtual async Task ContinueClicked(){}
+
+    private bool _isDownloading;
+
+    protected void StartDownload()
+    {
+        _isDownloading = true;
+        ContinueButton.Content = "Cancel";
+    }
+
+    protected void EndDownload()
+    {
+        _isDownloading = false;
+        ContinueButton.Content = "Continue";
+    }
 
     private async void ContinueButtonClicked(object? sender, RoutedEventArgs e)
     {
+        if (_isDownloading)
+        {
+            DownloadCts?.Cancel();
+            return;
+        }
         await ContinueClicked();
     }
 
@@ -66,7 +105,7 @@ public partial class ModelSelector : UserControl
         IStorageProvider? storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider;
         if (storageProvider == null) return;
 
-        string? lastLocation = Settings.Get<string>("lastLocation");
+        string lastLocation = Settings.LastLocation;
         IStorageFolder? startLocation = null;
         if (!string.IsNullOrWhiteSpace(lastLocation))
         {
@@ -82,7 +121,7 @@ public partial class ModelSelector : UserControl
         if (result.Count <= 0) return;
 
         string selectedPath = result[0].Path.LocalPath;
-        Settings.Set("lastLocation", selectedPath);
+        Settings.LastLocation = selectedPath;
         CustomModelPath.Text = selectedPath;
         ModelSelect.SelectedItem = null;
     }

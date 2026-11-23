@@ -2,22 +2,19 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Shockers;
 using Blabbermouth.Util;
 
 namespace Blabbermouth.Views;
 
-public partial class OperationItem : UserControl
+public sealed partial class OperationItem : UserControl
 {
-    public event EventHandler<Operation>? MoveUp;
-    public event EventHandler<Operation>? MoveDown;
     public event EventHandler<Operation>? Remove;
     public event EventHandler? Changed;
     public OperationItem()
     {
         InitializeComponent();
 
-        UpButton.Click += (_, _) => MoveUp?.Invoke(this, (Operation)DataContext!);
-        DownButton.Click += (_, _) => MoveDown?.Invoke(this, (Operation)DataContext!);
         RemoveButton.Click += (_, _) => Remove?.Invoke(this, (Operation)DataContext!);
 
         DataContextChanged += (_, _) => UpdateVisibility();
@@ -26,7 +23,7 @@ public partial class OperationItem : UserControl
     private void KindButtonClicked(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not Operation op) return;
-        op.Kind = (OperationKind)(((int)op.Kind + 1) % Enum.GetValues<OperationKind>().Length);
+        op.Kind = op.Kind.Cycle();
         UpdateVisibility();
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -34,7 +31,7 @@ public partial class OperationItem : UserControl
     private void KindButtonRightClicked(object? sender, ContextRequestedEventArgs e)
     {
         if (DataContext is not Operation op) return;
-        op.Kind = (OperationKind)(((int)op.Kind - 1).Mod(Enum.GetValues<OperationKind>().Length));
+        op.Kind = op.Kind.Cycle(true);
         UpdateVisibility();
         Changed?.Invoke(this, EventArgs.Empty);
     }

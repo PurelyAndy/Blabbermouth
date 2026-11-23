@@ -1,13 +1,21 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Shockers;
+using Blabbermouth.Util;
 using DialogHostAvalonia;
 
 namespace Blabbermouth.Windows;
 
-public partial class SequenceEditorWindow : Window
+public sealed partial class SequenceEditorWindow : Window
 {
     private readonly OperationSequence _originalOperations;
     private bool _closing;
@@ -31,7 +39,7 @@ public partial class SequenceEditorWindow : Window
     private void AddClicked(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not OperationSequence ops) return;
-        ops.Add(new(OperationKind.Vibration, 1, 20));
+        ops.Add(new((OperationKind)OperationKind.Vibration, (double)1, (int)20));
         UpdateWarningText();
     }
 
@@ -42,25 +50,9 @@ public partial class SequenceEditorWindow : Window
         UpdateWarningText();
     }
 
-    private void MoveOperationUp(object? sender, Operation e)
+    private void OperationMoved(object? sender, ItemMovedEventArgs e)
     {
         if (DataContext is not OperationSequence ops) return;
-        int index = ops.IndexOf(e);
-        if (index > 0)
-        {
-            ops.Move(index, index - 1);
-        }
-        UpdateWarningText();
-    }
-
-    private void MoveOperationDown(object? sender, Operation e)
-    {
-        if (DataContext is not OperationSequence ops) return;
-        int index = ops.IndexOf(e);
-        if (index < ops.Count - 1)
-        {
-            ops.Move(index, index + 1);
-        }
         UpdateWarningText();
     }
 
@@ -93,12 +85,105 @@ public partial class SequenceEditorWindow : Window
     private async void TestClicked(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not OperationSequence ops) return;
-        await ops.Perform();
+        List<Failure> failures = [.. (await ops.Perform(false)).OfType<Result, Failure>()];
+
+        if (failures.Count == 0) return;
+
+        string message = string.Join("\n", failures.Select(f => f.Message));
+        await DialogHost.Show(new DialogBox(Dialog, message, "{0} error".Plural(failures.Count), "OK"), Dialog);
     }
 
     private void OperationItem_OnChanged(object? sender, EventArgs e)
     {
         UpdateWarningText();
+    }
+
+    private async void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            switch (e.Key)
+            {
+                case Key.C:
+                    e.Handled = true;
+                    await CopySelectedOperationsToClipboardAsync();
+                    break;
+                case Key.V:
+                    e.Handled = true;
+                    await PasteOperationsFromClipboardAsync();
+                    break;
+                case Key.X:
+                    e.Handled = true;
+                    await CopySelectedOperationsToClipboardAsync();
+                    RemoveSelectedOperations();
+                    break;
+            }
+        }
+        if (e.Key is Key.Delete or Key.Back)
+        {
+            e.Handled = true;
+            RemoveSelectedOperations();
+        }
+    }
+
+    private void RemoveSelectedOperations()
+    {
+        if (DataContext is not OperationSequence ops) return;
+        List<Operation> selected = OperationList.SelectedItems.Cast<Operation>().ToList() ?? [];
+        foreach (Operation op in selected)
+        {
+            ops.Remove(op);
+        }
+        UpdateWarningText();
+    }
+
+    private async Task CopySelectedOperationsToClipboardAsync()
+    {
+        if (DataContext is not OperationSequence) return;
+        List<Operation> selected = OperationList.SelectedItems?.OfType<Operation>().ToList() ?? [];
+        if (selected.Count == 0) return;
+
+        string json = JsonSerializer.Serialize(selected, JsonContext.Default.ListOperation);
+        if (Clipboard is not null)
+        {
+            await Clipboard.SetTextAsync(json);
+        }
+    }
+
+    private async Task PasteOperationsFromClipboardAsync()
+    {
+        if (DataContext is not OperationSequence ops) return;
+        if (Clipboard is null) return;
+
+        string? json = await Clipboard.TryGetTextAsync();
+        if (string.IsNullOrWhiteSpace(json)) return;
+
+        try
+        {
+            List<Operation>? pasted = JsonSerializer.Deserialize<List<Operation>>(json, JsonContext.Default.ListOperation);
+            if (pasted is null || pasted.Count == 0) return;
+
+            int insertionIndex = ops.Count;
+            if (OperationList.SelectedItems is not null && OperationList.SelectedItems.Count > 0)
+            {
+                Operation? lastSelected = OperationList.SelectedItems.OfType<Operation>().LastOrDefault();
+                if (lastSelected is not null)
+                {
+                    insertionIndex = ops.IndexOf(lastSelected) + 1;
+                }
+            }
+
+            foreach (Operation op in pasted)
+            {
+                ops.Insert(insertionIndex++, op.Clone());
+            }
+
+            UpdateWarningText();
+        }
+        catch
+        {
+            // Ignore malformed clipboard payloads.
+        }
     }
 
     private void UpdateWarningText()

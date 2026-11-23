@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Blabbermouth.Core;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Speech;
 using Blabbermouth.Util;
 using Microsoft.CognitiveServices.Speech;
 using Microsoft.CognitiveServices.Speech.Audio;
@@ -135,6 +135,8 @@ public sealed partial class EmbeddedSpeechProvider : ISpeechRecognizerProvider
     [
         "it's", "that's", "what's", "who's", "he's", "she's", "where's", "there's", "here's", "how's",
         "i'll", "you'll", "he'll", "she'll", "it'll", "we'll", "they'll", "that'll", "what'll", "who'll",
+        "i'm",
+        "you're", "we're", "they're",
         "i'd", "you'd", "he'd", "she'd", "it'd", "we'd", "they'd", "that'd", "what'd", "who'd",
         "i've", "you've", "we've", "they've",
         "could've", "should've", "would've", "might've", "must've",

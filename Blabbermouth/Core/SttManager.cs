@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Shockers;
+using Blabbermouth.Data.Speech;
 using Blabbermouth.SttProviders;
 using Blabbermouth.Util;
 using Blabbermouth.Windows;
@@ -23,6 +26,7 @@ public static class SttManager
     public static bool DetectBeforeDoneTalking;
     public static bool AllowMultiplePhrases;
     public static bool AllowMultipleOfSamePhrase;
+    public static NextSequenceMode NextSequenceMode;
     private static ISpeechRecognizerProvider? _micRecognizer;
     private static ISpeechRecognizerProvider? _speakersRecognizer;
     private static readonly Channel<OperationSequence> OperationQueue = Channel.CreateUnbounded<OperationSequence>();
@@ -30,12 +34,12 @@ public static class SttManager
     public static SttKind Kind
     {
         get;
-        set => Settings.Set("mode", field = value);
+        set => Settings.Mode = field = value;
     }
 
     static SttManager()
     {
-        Kind = Settings.Get<SttKind>("mode");
+        Kind = Settings.Mode;
         _ = ProcessOperationQueueAsync();
     }
 
@@ -43,7 +47,7 @@ public static class SttManager
     {
         await foreach (OperationSequence operations in OperationQueue.Reader.ReadAllAsync())
         {
-            await operations.Perform();
+            await operations.Perform(true);
         }
     }
 
@@ -86,7 +90,7 @@ public static class SttManager
     public static void UpdateSpeakersRecognizer()
     {
         _speakersRecognizer?.Stop();
-        if (!ListenToSpeakers || !Enabled || !OperatingSystem.IsWindows()) return;
+        if (!ListenToSpeakers || !Enabled) return;
 
         string? deviceName = MainWindow.I.AudioConfig.SelectedSpeakersDeviceName;
         if (string.IsNullOrWhiteSpace(deviceName)) return;
@@ -117,11 +121,11 @@ public static class SttManager
         List<PhraseEntry> foundPhrases = [];
         if (AllowMultiplePhrases)
         {
-            foundPhrases = MainWindow.I.PhraseList.Phrases.Where(PhraseFits).ToList();
+            foundPhrases = MainWindow.I.PhraseList.Phrases.Where(p => p.Fits(words, activation)).ToList();
         }
         else
         {
-            PhraseEntry? foundPhrase = MainWindow.I.PhraseList.Phrases.FirstOrDefault(PhraseFits);
+            PhraseEntry? foundPhrase = MainWindow.I.PhraseList.Phrases.FirstOrDefault(p => p.Fits(words, activation));
             if (foundPhrase != null)
             {
                 foundPhrases.Add(foundPhrase);
@@ -143,19 +147,34 @@ public static class SttManager
 
             foreach (PhraseEntry p in foundPhrases)
             {
-                string midTarget = $" {p.Phrase} ";
-                int index = output.IndexOf(midTarget, StringComparison.CurrentCultureIgnoreCase);
-                while (index >= 0)
+                if (p.Regexes == null)
                 {
-                    matches.Add((index + 1, p.Phrase.Length, p));
-                    index = output.IndexOf(midTarget, index + 1, StringComparison.CurrentCultureIgnoreCase);
-                }
+                    string midTarget = $" {p.Phrase} ";
+                    int index = output.IndexOf(midTarget, StringComparison.CurrentCultureIgnoreCase);
+                    while (index >= 0)
+                    {
+                        matches.Add((index + 1, p.Phrase.Length, p));
+                        index = output.IndexOf(midTarget, index + 1, StringComparison.CurrentCultureIgnoreCase);
+                    }
 
-                string endTarget = $" {p.Phrase}\n";
-                if (output.EndsWith(endTarget, StringComparison.CurrentCultureIgnoreCase))
+                    string endTarget = $" {p.Phrase}\n";
+                    if (output.EndsWith(endTarget, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        int endIndex = output.Length - endTarget.Length;
+                        matches.Add((endIndex + 1, p.Phrase.Length, p));
+                    }
+                }
+                else
                 {
-                    int endIndex = output.Length - endTarget.Length;
-                    matches.Add((endIndex + 1, p.Phrase.Length, p));
+                    (Regex _, Regex middle, Regex _, Regex _, Regex outputEnd) = p.Regexes.Value;
+                    foreach (Match match in middle.Matches(output))
+                    {
+                        matches.Add((match.Index + 1, match.Length - 2, p));
+                    }
+                    foreach (Match match in outputEnd.Matches(output))
+                    {
+                        matches.Add((match.Index + 1, match.Length - 2, p));
+                    }
                 }
             }
 
@@ -228,22 +247,6 @@ public static class SttManager
         {
             OperationQueue.Writer.TryWrite(operations);
         }
-
-        return;
-
-        bool PhraseFits(PhraseEntry p) =>
-            (p.Activation & activation) != 0
-            && (words.Contains($" {p.Phrase} ", StringComparison.CurrentCultureIgnoreCase)
-             || words.StartsWith($"{p.Phrase} ", StringComparison.CurrentCultureIgnoreCase)
-             || words.EndsWith($" {p.Phrase}", StringComparison.CurrentCultureIgnoreCase)
-             || words == p.Phrase);
-    }
-
-    public static async Task Operate(int intensity, double seconds, ShockerAction op)
-    {
-        int ms = (int)(seconds * 1000);
-        var response = await PiShock.Operate(intensity, ms, op);
-        Debug.WriteLine($"PiShock response: {string.Join(", ", response.Select(r => $"({r.success}, {r.message})"))}");
     }
 
     private static void DisposeRecognizer(ref ISpeechRecognizerProvider? recognizer)

@@ -5,12 +5,14 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Blabbermouth.Data;
+using Blabbermouth.Data.Speech;
+using TextSegment = Blabbermouth.Data.Speech.TextSegment;
 
 namespace Blabbermouth.Views;
 
-public partial class SpeechRecognitionMonitor : UserControl
+public sealed partial class SpeechRecognitionMonitor : UserControl
 {
-    private readonly List<(Activation Activation, bool Partial, List<TextSegment> Segments)> _monitorTextSegments = [];
+    private readonly List<(Data.Speech.Activation Activation, bool Partial, List<TextSegment> Segments)> _monitorTextSegments = [];
 
     public SpeechRecognitionMonitor()
     {

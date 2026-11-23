@@ -4,7 +4,7 @@ using DialogHostAvalonia;
 
 namespace Blabbermouth;
 
-public partial class DialogBox : UserControl
+public sealed partial class DialogBox : UserControl
 {
     public DialogBox(DialogHost host, string message, string title, params string[] buttons)
     {
@@ -21,9 +21,9 @@ public partial class DialogBox : UserControl
                 Padding = new(4, 2),
                 Classes = { "DialogButton" },
                 CommandParameter = name,
+                Command = host.CloseDialogCommand,
             };
 
-            button.Click += (_, _) => host.CloseDialogCommand.Execute(name);
             ButtonsPanel.Children.Add(button);
         }
 
