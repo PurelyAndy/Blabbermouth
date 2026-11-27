@@ -46,6 +46,8 @@ public sealed record DownloadableModel(string Name, string Url)
             FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
 
         long downloadedBytes = 0;
+        long lastBytes = 0;
+        const long updateIntervalBytes = 1024 * 1024;
 
         byte[] buffer = new byte[8192];
         int bytesRead;
@@ -56,8 +58,12 @@ public sealed record DownloadableModel(string Name, string Url)
             downloadedBytes += bytesRead;
             if (totalBytes <= 0) continue;
 
-            float progress = (float)downloadedBytes / totalBytes;
-            progressCallback(progress);
+            if (downloadedBytes - lastBytes > updateIntervalBytes)
+            {
+                lastBytes = downloadedBytes;
+                float progress = (float)downloadedBytes / totalBytes;
+                progressCallback(progress);
+            }
         }
 
         fileStream.Close();
