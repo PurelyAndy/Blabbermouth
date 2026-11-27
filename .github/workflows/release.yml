@@ -43,13 +43,18 @@ jobs:
       - run: export PATH="$PWD:$PATH"; ln -sf appimagetool.AppImage appimagetool; chmod +x scripts/linux-appimage.sh; scripts/linux-appimage.sh
         env:
           APPIMAGE_BUILD: linux
-      - run: flatpak-builder --force-clean --disable-rofiles-fuse build/flatpak packaging/flatpak/io.github.PurelyAndy.Blabbermouth.yml
+      - run: flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+      - run: flatpak install --user -y flathub org.freedesktop.Sdk//24.08 org.freedesktop.Platform//24.08
+      - run: |
+          flatpak-builder --force-clean --disable-rofiles-fuse --repo=build/flatpak-repo build/flatpak packaging/flatpak/io.github.PurelyAndy.Blabbermouth.yml
+          flatpak build-bundle build/flatpak-repo dist/Blabbermouth-linux-x64.flatpak io.github.PurelyAndy.Blabbermouth
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64
           path: |
             Blabbermouth/bin/Release/net11.0/linux-x64/publish/
             dist/Blabbermouth-linux-x64.AppImage
+            dist/Blabbermouth-linux-x64.flatpak
 
   macos:
     strategy:
