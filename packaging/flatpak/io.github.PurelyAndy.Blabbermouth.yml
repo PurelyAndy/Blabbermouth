@@ -17,6 +17,7 @@ modules:
   - name: Blabbermouth
     buildsystem: simple
     build-commands:
+      - mkdir -p /app/lib/Blabbermouth /app/bin
       - install -Dm0755 Blabbermouth /app/lib/Blabbermouth/Blabbermouth
       - cp -a . /app/lib/Blabbermouth/
       - ln -s /app/lib/Blabbermouth/Blabbermouth /app/bin/Blabbermouth
