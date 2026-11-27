@@ -83,7 +83,7 @@ public sealed partial class Operation : ObservableObject
                 }
                 break;
             case OperationKind.Stop:
-                results.AddRange(await ShockerManager.Operate(0, 0, ShockerAction.End));
+                results.AddRange(await ShockerManager.Operate(50, 1000, ShockerAction.End));
                 break;
             case OperationKind.Sound:
                 try
