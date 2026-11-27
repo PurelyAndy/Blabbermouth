@@ -19,7 +19,7 @@ public partial class ModelSelector : UserControl
     protected string? SelectedModelName => ModelSelect.SelectedItem as string;
     protected string CustomModelPathValue => CustomModelPath.Text ?? string.Empty;
 
-    protected ModelSelector()
+    public ModelSelector()
     {
         InitializeComponent();
         SubheaderText.IsVisible = false;

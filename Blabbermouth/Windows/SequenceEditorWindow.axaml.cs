@@ -129,7 +129,7 @@ public sealed partial class SequenceEditorWindow : Window
     private void RemoveSelectedOperations()
     {
         if (DataContext is not OperationSequence ops) return;
-        List<Operation> selected = OperationList.SelectedItems.Cast<Operation>().ToList() ?? [];
+        List<Operation> selected = OperationList.SelectedItems?.Cast<Operation>().ToList() ?? [];
         foreach (Operation op in selected)
         {
             ops.Remove(op);

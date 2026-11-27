@@ -475,7 +475,7 @@ public sealed partial class MainWindow : Window
 
     private void EStopClicked(object? sender, RoutedEventArgs e)
     {
-        ShockerManager.Operate(0, 1000, ShockerAction.End);
+        _ = ShockerManager.Operate(0, 1000, ShockerAction.End);
     }
 
     private void InterruptSequenceClicked(object? sender, RoutedEventArgs e)

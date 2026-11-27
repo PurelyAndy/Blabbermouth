@@ -1,5 +1,6 @@
 namespace Blabbermouth.Attributes;
 
+[AttributeUsage(AttributeTargets.Property)]
 public sealed class InitialValueAttribute<T> : Attribute
 {
     public T Value { get; }
@@ -9,6 +10,7 @@ public sealed class InitialValueAttribute<T> : Attribute
         Value = value;
     }
 }
+[AttributeUsage(AttributeTargets.Property)]
 public sealed class InitialValueAttribute : Attribute
 {
     public string Expression { get; }

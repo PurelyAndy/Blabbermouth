@@ -1,3 +1,6 @@
+#pragma warning disable RS2008
+#pragma warning disable RS1041
+
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -14,7 +17,14 @@ public sealed class SettingsPropertyGenerator : IIncrementalGenerator
         title: "Invalid initial value",
         messageFormat: "Initial value '{0}' is invalid: {1}",
         category: "Blabbermouth.Generators",
-        defaultSeverity: DiagnosticSeverity.Warning,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+    private static readonly DiagnosticDescriptor InvalidNullValue = new(
+        id: "BMG002",
+        title: "Invalid null value",
+        messageFormat: "Null value '{0}' is invalid: {1}",
+        category: "Blabbermouth.Generators",
+        defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -79,8 +89,10 @@ public sealed class SettingsPropertyGenerator : IIncrementalGenerator
     private static string GenerateImplementation(SourceProductionContext context, Compilation compilation, ImmutableArray<IPropertySymbol?> symbols, string usings)
     {
         INamedTypeSymbol? defaultConstructorAttribute = compilation.GetTypeByMetadataName("Blabbermouth.Attributes.UseDefaultConstructorIfNullAttribute");
-        INamedTypeSymbol? expressionAttribute = compilation.GetTypeByMetadataName("Blabbermouth.Attributes.InitialValueAttribute");
-        INamedTypeSymbol? genericAttribute = compilation.GetTypeByMetadataName("Blabbermouth.Attributes.InitialValueAttribute`1");
+        INamedTypeSymbol? expressionInitialValueAttribute = compilation.GetTypeByMetadataName("Blabbermouth.Attributes.InitialValueAttribute");
+        INamedTypeSymbol? genericInitialValueAttribute = compilation.GetTypeByMetadataName("Blabbermouth.Attributes.InitialValueAttribute`1");
+        INamedTypeSymbol? expressionNullValueAttribute = compilation.GetTypeByMetadataName("Blabbermouth.Attributes.NullValueAttribute");
+        INamedTypeSymbol? genericNullValueAttribute = compilation.GetTypeByMetadataName("Blabbermouth.Attributes.NullValueAttribute`1");
 
         IPropertySymbol[] properties = symbols
             .Where(static symbol => symbol is not null)
@@ -96,11 +108,19 @@ public sealed class SettingsPropertyGenerator : IIncrementalGenerator
             IPropertySymbol property = properties[i];
 
             AttributeData? initialValueAttribute = property.GetAttributes().FirstOrDefault(attribute =>
-                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, expressionAttribute));
+                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, expressionInitialValueAttribute));
 
             if (initialValueAttribute is not null)
             {
-                ValidateInitialValueExpression(context, compilation, usings, property, initialValueAttribute, i);
+                ValidateValueExpression(context, compilation, usings, property, initialValueAttribute, i, InvalidInitialValue);
+            }
+
+            AttributeData? nullValueAttribute = property.GetAttributes().FirstOrDefault(attribute =>
+                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, expressionNullValueAttribute));
+
+            if (nullValueAttribute is not null)
+            {
+                ValidateValueExpression(context, compilation, usings, property, nullValueAttribute, i + properties.Length, InvalidNullValue);
             }
         }
 
@@ -120,21 +140,41 @@ public sealed class SettingsPropertyGenerator : IIncrementalGenerator
 
             bool isString = typeName == "string";
 
+            AttributeData? nullValueAttribute = property.GetAttributes().FirstOrDefault(attribute =>
+                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, expressionNullValueAttribute) ||
+                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass?.OriginalDefinition, genericNullValueAttribute));
+
+            string? nullValueExpression = null;
+
+            if (nullValueAttribute is not null)
+            {
+                TypedConstant argument = nullValueAttribute.ConstructorArguments[0];
+
+                nullValueExpression = SymbolEqualityComparer.Default.Equals(nullValueAttribute.AttributeClass, expressionNullValueAttribute)
+                    ? argument.Value?.ToString()
+                    : argument.ToCSharpString();
+            }
+
             if (property.GetMethod is not null)
             {
+                string defaultValueChain = DefaultValueChain(defaultCtorIfNull, typeName, isString, needsForgiving);
                 string accessorModifier = GetAccessorModifier(property.DeclaredAccessibility, property.GetMethod.DeclaredAccessibility);
-                accessors.Add($"{accessorModifier}get => Get<{typeName}>({settingKey}){(defaultCtorIfNull ? $" ?? new {typeName}()" : isString ? " ?? string.Empty" : needsForgiving ? "!" : string.Empty)};");
+                accessors.Add($"{accessorModifier}get => Get<{typeName}>({settingKey})" +
+                              $"{(nullValueExpression != null
+                                    ? $" ?? ({nullValueExpression}{defaultValueChain})"
+                                  : defaultValueChain)};");
             }
 
             if (property.SetMethod is not null)
             {
                 string accessorModifier = GetAccessorModifier(property.DeclaredAccessibility, property.SetMethod.DeclaredAccessibility);
                 string accessor = property.SetMethod.IsInitOnly ? "init" : "set";
-                accessors.Add($"{accessorModifier}{accessor} => Set({settingKey}, value);");
+                accessors.Add($"{accessorModifier}{accessor} => Set({settingKey}, value{(nullValueExpression != null ? $" ?? {nullValueExpression}" : "")});");
             }
 
             return
                 $$"""
+                    {{(nullValueAttribute is not null ? "[AllowNull]" : "")}}
                     {{propertyAccessibility}} static partial {{typeName}} {{propertyName}}
                     {
                         {{string.Join("\n        ", accessors)}}
@@ -145,14 +185,11 @@ public sealed class SettingsPropertyGenerator : IIncrementalGenerator
 
         IEnumerable<string> generatedInits = properties.Select(property =>
         {
-            string typeName = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
-                + (property is { NullableAnnotation: NullableAnnotation.Annotated, Type.IsReferenceType: true } ? "?" : string.Empty);
             string propertyName = property.Name;
-            string settingKey = SymbolDisplay.FormatLiteral(ToCamelCase(propertyName), quote: true);
 
             AttributeData? initialValueAttribute = property.GetAttributes().FirstOrDefault(attribute =>
-                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, expressionAttribute) ||
-                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass?.OriginalDefinition, genericAttribute));
+                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, expressionInitialValueAttribute) ||
+                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass?.OriginalDefinition, genericInitialValueAttribute));
 
             string? initialValueExpression = null;
 
@@ -160,7 +197,7 @@ public sealed class SettingsPropertyGenerator : IIncrementalGenerator
             {
                 TypedConstant argument = initialValueAttribute.ConstructorArguments[0];
 
-                initialValueExpression = SymbolEqualityComparer.Default.Equals(initialValueAttribute.AttributeClass, expressionAttribute)
+                initialValueExpression = SymbolEqualityComparer.Default.Equals(initialValueAttribute.AttributeClass, expressionInitialValueAttribute)
                     ? argument.Value?.ToString()
                     : argument.ToCSharpString();
             }
@@ -188,7 +225,7 @@ public static partial class Settings
 """;
     }
 
-    private static void ValidateInitialValueExpression(SourceProductionContext context, Compilation compilation, string usings, IPropertySymbol property, AttributeData attribute, int index)
+    private static void ValidateValueExpression(SourceProductionContext context, Compilation compilation, string usings, IPropertySymbol property, AttributeData attribute, int index, DiagnosticDescriptor descriptor)
     {
         if (attribute.ConstructorArguments.Length != 1 || attribute.ConstructorArguments[0].Value is not string expression)
         {
@@ -233,7 +270,7 @@ public static partial class Settings
         {
             Location location = attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation() ?? Location.None;
 
-            context.ReportDiagnostic(Diagnostic.Create(InvalidInitialValue, location, expression, error.GetMessage()));
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, location, expression, error.GetMessage()));
         }
     }
 
@@ -264,4 +301,13 @@ public static partial class Settings
 
         return char.ToLowerInvariant(value[0]) + value.Substring(1);
     }
+
+    private static string DefaultValueChain(bool defaultCtorIfNull, string typeName, bool isString, bool needsForgiving) =>
+        defaultCtorIfNull
+            ? $" ?? new {typeName}()"
+        : isString
+            ? " ?? string.Empty"
+        : needsForgiving
+            ? "!"
+        : string.Empty;
 }

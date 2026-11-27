@@ -26,7 +26,8 @@ public static partial class Settings
     public static partial string SerialPortPiShock { get; set; }
     public static partial string SerialPortOpenShock { get; set; }
     public static partial SttKind Mode { get; set; }
-    [InitialValue("Directory.GetCurrentDirectory()")]
+    [InitialValue("Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)")]
+    [NullValue("Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)")]
     public static partial string LastLocation { get; set; }
     public static partial string MicDevice { get; set; }
     public static partial string SpeakerDevice { get; set; }

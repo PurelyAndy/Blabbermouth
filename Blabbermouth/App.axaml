@@ -91,12 +91,11 @@
             <Setter Property="InnerRightContent">
                 <Template>
                     <ToggleButton Padding="2 0 0 0"
-                                  x:CompileBindings="False"
                                   Background="Transparent"
                                   BorderThickness="0"
                                   Cursor="Hand"
                                   Focusable="False"
-                                  IsChecked="{Binding $parent[TextBox].RevealPassword, Mode=TwoWay}">
+                                  IsChecked="{CompiledBinding $parent[TextBox].RevealPassword, Mode=TwoWay}">
                         <ToggleButton.Styles>
                             <Style Selector="ToggleButton:pointerover /template/ ContentPresenter, ToggleButton:pressed /template/ ContentPresenter, ToggleButton:checked /template/ ContentPresenter">
                                 <Setter Property="Background" Value="Transparent" />
@@ -107,11 +106,11 @@
                         <Panel>
                             <PathIcon Width="16" Height="16"
                                       Data="M 12 9 A 3 3 0 0 0 9 12 A 3 3 0 0 0 12 15 A 3 3 0 0 0 15 12 A 3 3 0 0 0 12 9 M 12 17 A 5 5 0 0 1 7 12 A 5 5 0 0 1 12 7 A 5 5 0 0 1 17 12 A 5 5 0 0 1 12 17 M 12 4.5 C 7 4.5 2.73 7.61 1 12 C 2.73 16.39 7 19.5 12 19.5 C 17 19.5 21.27 16.39 23 12 C 21.27 7.61 17 4.5 12 4.5 Z"
-                                      IsVisible="{Binding !$parent[ToggleButton].IsChecked}" />
+                                      IsVisible="{CompiledBinding !$parent[ToggleButton].IsChecked}" />
 
                             <PathIcon Width="16" Height="16"
                                       Data="M 11 17.5 C 7.2 17.5 3.8 15.4 2.2 12 L 0.5 12.8 C 1.4 14.7 2.9 16.4 4.7 17.5 L 3.3 19.9 L 5 20.9 L 6.5 18.4 C 7.9 19 9.4 19.4 11 19.5 V 22 H 13 V 19.5 C 14.6 19.4 16.1 19 17.5 18.4 L 19 20.9 L 20.7 19.9 L 19.3 17.5 C 21.1 16.4 22.6 14.7 23.5 12.8 L 21.8 12 C 20.2 15.4 16.8 17.5 13 17.5 H 11 Z"
-                                      IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
+                                      IsVisible="{CompiledBinding $parent[ToggleButton].IsChecked}" />
                         </Panel>
                     </ToggleButton>
                 </Template>
@@ -126,7 +125,7 @@
                             Background="Transparent"
                             Cursor="Help"
                             ToolTip.ShowDelay="100"
-                            ToolTip.Tip="{Binding $parent[TextBox].(ui:InfoText.InfoText)}">
+                            ToolTip.Tip="{CompiledBinding $parent[TextBox].(ui:InfoText.InfoText)}">
                         <PathIcon Width="16"
                                   Height="16"
                                   Data="M 11 9 H 13 V 7 H 11 M 12 20 C 7.59 20 4 16.41 4 12 C 4 7.59 7.59 4 12 4 C 16.41 4 20 7.59 20 12 C 20 16.41 16.41 20 12 20 M 12 2 A 10 10 0 0 0 2 12 A 10 10 0 0 0 12 22 A 10 10 0 0 0 22 12 A 10 10 0 0 0 12 2 M 11 17 H 13 V 11 H 11 V 17 Z" />

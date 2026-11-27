@@ -82,9 +82,9 @@ public static class Extensions
         return engine.InitializeCaptureDevice(device, format, config);
     }
 
-    public static T Cycle<T>(this T self, bool backward = false) where T : Enum
+    public static T Cycle<T>(this T self, bool backward = false) where T : struct, Enum
     {
-        var values = (T[])Enum.GetValues(typeof(T));
+        T[] values = Enum.GetValues<T>();
         int index = Array.IndexOf(values, self);
         int nextIndex = (index + (backward ? -1 : 1)).Mod(values.Length);
         return values[nextIndex];
