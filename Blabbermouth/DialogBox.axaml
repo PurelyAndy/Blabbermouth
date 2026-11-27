@@ -10,11 +10,11 @@
     <Grid RowDefinitions="24 * 22">
         <SelectableTextBlock Name="TitleText"
                              Grid.Row="0"
-                             Padding="0,3"
+                             Padding="0 3"
                              FontWeight="Bold" />
         <SelectableTextBlock Name="ContentText"
                              Grid.Row="1"
-                             Margin="0,0,0,6"
+                             Margin="0 0 0 6"
                              TextWrapping="Wrap" />
         <StackPanel Name="ButtonsPanel"
                     Grid.Row="2"

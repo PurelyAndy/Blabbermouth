@@ -17,6 +17,7 @@
             Padding="10"
             BorderBrush="{DynamicResource ThemeBorderMidColor}"
             BorderThickness="1"
+            CornerRadius="3"
             Classes.enabled="{Binding IsEnabled}">
         <Border.Styles>
             <Style Selector="Border">

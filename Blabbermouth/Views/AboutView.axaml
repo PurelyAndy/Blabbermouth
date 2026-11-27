@@ -15,17 +15,17 @@
     <Grid Margin="10" RowDefinitions="* *">
         <StackPanel Grid.Row="0">
             <TextBlock Text="Blabbermouth"
-                       Margin="0,0,0,4"
+                       Margin="0 0 0 4"
                        HorizontalAlignment="Center"
                        FontSize="24"
                        FontWeight="Bold" />
             <TextBlock Name="VersionText"
                        Text="Version 3.2.1"
-                       Margin="0,0,0,10"
+                       Margin="0 0 0 10"
                        HorizontalAlignment="Center"
                        FontSize="14" />
             <TextBlock Text="Blabbermouth is an open-source speech recognition application that sends commands to a PiShock/OpenShock device based on recognized speech."
-                       Margin="10,0,10,10"
+                       Margin="10 0 10 10"
                        HorizontalAlignment="Center"
                        FontSize="12"
                        TextAlignment="Center"
@@ -33,8 +33,8 @@
         </StackPanel>
         <Button Grid.Row="0"
                 Content="×"
-                Margin="0,-15,-10,0"
-                Padding="4,0,4,0"
+                Margin="0 -15 -10 0"
+                Padding="4 0 4 0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
                 Background="Transparent"
@@ -43,22 +43,22 @@
                 FontSize="30" />
         <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
             <HyperlinkButton Content="GitHub Repository"
-                             Margin="0,0,0,4"
+                             Margin="0 0 0 4"
                              Padding="0"
                              HorizontalAlignment="Center"
                              NavigateUri="https://github.com/PurelyAndy/Blabbermouth" />
             <HyperlinkButton Content="Report a Bug"
-                             Margin="0,0,0,4"
+                             Margin="0 0 0 4"
                              Padding="0"
                              HorizontalAlignment="Center"
                              NavigateUri="https://github.com/PurelyAndy/Blabbermouth/issues/new" />
             <HyperlinkButton Content="License (MIT)"
-                             Margin="0,0,0,4"
+                             Margin="0 0 0 4"
                              Padding="0"
                              HorizontalAlignment="Center"
                              NavigateUri="https://raw.githubusercontent.com/PurelyAndy/Blabbermouth/refs/heads/main/LICENSE" />
             <TextBlock Text="Made with ❤️ by Andy"
-                       Margin="0,20,0,10"
+                       Margin="0 20 0 10"
                        HorizontalAlignment="Center"
                        FontSize="12" />
         </StackPanel>

@@ -22,7 +22,7 @@
               ColumnDefinitions="Auto Auto Auto Auto * Auto">
             <Button Name="RemoveButton"
                     Grid.Column="0"
-                    Margin="0,0,4,0"
+                    Margin="0 0 4 0"
                     Padding="0"
                     Classes="X" />
             <Button Grid.Column="1"
@@ -62,12 +62,12 @@
             <TextBox Name="PathTextBox"
                      Grid.Column="4"
                      Text="{Binding FilePath, Mode=TwoWay}"
-                     Margin="4,0,0,0"
-                     Padding="4,0,0,0"
+                     Margin="4 0 0 0"
+                     Padding="4 0 0 0"
                      HorizontalAlignment="Stretch"
                      VerticalContentAlignment="Center" />
             <Button Grid.Column="5"
-                    Margin="4,0,0,0"
+                    Margin="4 0 0 0"
                     Padding="0"
                     Click="WaitForCompletionButtonClicked"
                     FontFamily="Default"
