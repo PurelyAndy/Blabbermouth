@@ -15,12 +15,18 @@
         <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
         <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
         <ApplicationIcon>Assets\blabbermouth.ico</ApplicationIcon>
+        <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
       <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
       <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+      <PublishAot>true</PublishAot>
+      <PublishSelfContained>true</PublishSelfContained>
+      <PublishSingleFile>false</PublishSingleFile>
+      <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+      <IncludeAllContentForSelfExtract>false</IncludeAllContentForSelfExtract>
     </PropertyGroup>
 
     <ItemGroup>

@@ -1,0 +1,70 @@
+name: Cross-platform release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - run: dotnet publish Blabbermouth/Blabbermouth.csproj -c Release -r win-x64 --self-contained true
+      - run: ./scripts/prepare-windows-installer.ps1
+        shell: pwsh
+      - run: cmake -S WindowsInstaller -B build/windows-installer -A x64
+      - run: cmake --build build/windows-installer --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x64
+          path: |
+            Blabbermouth/bin/Release/net11.0/win-x64/publish/
+            build/windows-installer/Release/BlabbermouthInstaller.exe
+            build/windows-installer/Release/BlabbermouthUpdater.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - run: dotnet publish Blabbermouth/Blabbermouth.csproj -c Release -r linux-x64 --self-contained true
+      - run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder fuse libfuse2
+      - run: curl -L https://github.com/AppImage/appimagetool/releases/latest/download/appimagetool-x86_64.AppImage -o appimagetool.AppImage && chmod 0755 appimagetool.AppImage
+      - run: export PATH="$PWD:$PATH"; ln -sf appimagetool.AppImage appimagetool; scripts/linux-appimage.sh
+        env:
+          APPIMAGE_BUILD: linux
+      - run: flatpak-builder --force-clean --disable-rofiles-fuse build/flatpak packaging/flatpak/io.github.PurelyAndy.Blabbermouth.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: |
+            Blabbermouth/bin/Release/net11.0/linux-x64/publish/
+            dist/Blabbermouth-linux-x64.AppImage
+
+  macos:
+    strategy:
+      matrix:
+        rid: [osx-x64, osx-arm64]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - run: dotnet publish Blabbermouth/Blabbermouth.csproj -c Release -r ${{ matrix.rid }} --self-contained true
+      - run: chmod 0755 scripts/package-macos.sh && scripts/package-macos.sh '${{ matrix.rid }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: dist/Blabbermouth-${{ matrix.rid }}.zip
+

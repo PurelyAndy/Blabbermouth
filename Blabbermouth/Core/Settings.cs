@@ -15,7 +15,6 @@ namespace Blabbermouth.Core;
 
 public static partial class Settings
 {
-    private const string SettingsPath = "settings.csv";
     private static List<string> _lines;
     private static readonly Lock Lock = new();
 
@@ -26,8 +25,8 @@ public static partial class Settings
     public static partial string SerialPortPiShock { get; set; }
     public static partial string SerialPortOpenShock { get; set; }
     public static partial SttKind Mode { get; set; }
-    [InitialValue("Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)")]
-    [NullValue("Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)")]
+    [InitialValue("Paths.UserProfileDirectory")]
+    [NullValue("Paths.UserProfileDirectory")]
     public static partial string LastLocation { get; set; }
     public static partial string MicDevice { get; set; }
     public static partial string SpeakerDevice { get; set; }
@@ -60,7 +59,7 @@ public static partial class Settings
 
             _lines.RemoveAll(line => line.StartsWith(setting + ","));
             _lines.Add(setting + ',' + str);
-            File.WriteAllLines(SettingsPath, _lines);
+            File.WriteAllLines(Paths.SettingsFile, _lines);
             return value;
         }
     }
@@ -107,7 +106,7 @@ public static partial class Settings
         {
             if (_lines.RemoveAll(line => line.StartsWith(setting + ",")) > 0)
             {
-                File.WriteAllLines(SettingsPath, _lines);
+                File.WriteAllLines(Paths.SettingsFile, _lines);
             }
         }
     }
@@ -126,14 +125,16 @@ public static partial class Settings
 
     static Settings()
     {
-        if (!File.Exists(SettingsPath))
+        Paths.EnsureDirectory(Paths.RoamingDirectory);
+
+        if (!File.Exists(Paths.SettingsFile))
         {
-            File.Create(SettingsPath).Close();
+            File.Create(Paths.SettingsFile).Close();
             _lines = [];
         }
         else
         {
-            _lines = File.ReadAllLines(SettingsPath).ToList();
+            _lines = File.ReadAllLines(Paths.SettingsFile).ToList();
             Update();
         }
 

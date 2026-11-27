@@ -1,0 +1,31 @@
+app-id: io.github.PurelyAndy.Blabbermouth
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: Blabbermouth
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=all
+  - --filesystem=xdg-config/Blabbermouth:create
+  - --filesystem=xdg-data/Blabbermouth:create
+  - --filesystem=xdg-cache/Blabbermouth:create
+modules:
+  - name: Blabbermouth
+    buildsystem: simple
+    build-commands:
+      - install -Dm0755 Blabbermouth /app/lib/Blabbermouth/Blabbermouth
+      - cp -a . /app/lib/Blabbermouth/
+      - ln -s /app/lib/Blabbermouth/Blabbermouth /app/bin/Blabbermouth
+      - install -Dm0644 io.github.PurelyAndy.Blabbermouth.desktop /app/share/applications/io.github.PurelyAndy.Blabbermouth.desktop
+      - install -Dm0644 blabbermouth-256.png /app/share/icons/hicolor/256x256/apps/io.github.PurelyAndy.Blabbermouth.png
+    sources:
+      - type: dir
+        path: ../../../Blabbermouth/bin/Release/net11.0/linux-x64/publish
+      - type: file
+        path: io.github.PurelyAndy.Blabbermouth.desktop
+      - type: file
+        path: ../../Blabbermouth/Assets/blabbermouth-256.png

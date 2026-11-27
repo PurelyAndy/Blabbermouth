@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Blabbermouth.Core;
 using Blabbermouth.Windows;
 
 namespace Blabbermouth;
@@ -61,7 +62,10 @@ public sealed class App : Application
                 "property. As a result, the unobserved exception was rethrown by the finalizer thread."))
             return;
 
-        File.WriteAllText($"error_{DateTime.Now:yyyyMMdd_HHmmss}_{Guid.NewGuid()}.log", ex.ToString());
+        Paths.EnsureDirectory(Paths.LogDirectory);
+        string logPath = Path.Combine(Paths.LogDirectory,
+            $"error_{DateTime.Now:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}.log");
+        File.WriteAllText(logPath, ex.ToString());
         Dispatcher.UIThread.Invoke(() =>
         {
             Button copyButton = new()

@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Blabbermouth.Core;
 using ICSharpCode.SharpZipLib.BZip2;
 using ICSharpCode.SharpZipLib.Tar;
 
@@ -14,13 +15,7 @@ public sealed record DownloadableModel(string Name, string Url)
 {
     private static readonly HttpClient Client = new();
 
-    public static string DownloadedModelsFolder =>
-        Path.Combine(Path.GetDirectoryName(Environment.ProcessPath) ?? Environment.CurrentDirectory,
-            "downloaded-models");
-    public static string TempFolder =>
-        Path.Combine(Path.GetDirectoryName(Environment.ProcessPath) ?? Environment.CurrentDirectory,
-            "temp");
-    public string DirectoryPath => Path.Combine(DownloadedModelsFolder, Name);
+    public string DirectoryPath => Path.Combine(Paths.DownloadedModelsDirectory, Name);
     public bool IsPresent => Path.Exists(DirectoryPath);
 
     public Task DownloadAndExtractAsync(Action<float> progressCallback)
@@ -31,10 +26,13 @@ public sealed record DownloadableModel(string Name, string Url)
         bool isZip = Url.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
         bool isTarBz2 = Url.EndsWith(".tar.bz2", StringComparison.OrdinalIgnoreCase);
 
-        string tempFilePath = Path.Combine(TempFolder,
+        string tempFilePath = Path.Combine(Paths.TempDirectory,
             isZip ? $"{Name}.zip" :
             isTarBz2 ? $"{Name}.tar.bz2" :
             "Microsoft.VisualStudio.Services.VSIXPackage");
+
+        Paths.EnsureDirectory(Paths.DownloadedModelsDirectory);
+        Paths.EnsureDirectory(Paths.TempDirectory);
 
         using HttpResponseMessage response = await Client.GetAsync(Url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -72,7 +70,7 @@ public sealed record DownloadableModel(string Name, string Url)
 
         if (isZip)
         {
-            await ZipFile.ExtractToDirectoryAsync(fileStream.Name, DownloadedModelsFolder, true, cancellationToken);
+            await ZipFile.ExtractToDirectoryAsync(fileStream.Name, Paths.DownloadedModelsDirectory, true, cancellationToken);
         }
         else if (isTarBz2)
         {
@@ -80,7 +78,7 @@ public sealed record DownloadableModel(string Name, string Url)
             await using BZip2InputStream bz2 = new(fs);
 
             var tar = TarArchive.CreateInputTarArchive(bz2, Encoding.UTF8);
-            tar.ExtractContents(DownloadedModelsFolder);
+            tar.ExtractContents(Paths.DownloadedModelsDirectory);
             tar.Close();
         }
         else

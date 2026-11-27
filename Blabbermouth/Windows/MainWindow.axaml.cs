@@ -40,8 +40,8 @@ public sealed partial class MainWindow : Window
 
         if (!Design.IsDesignMode)
         {
-            if (!Directory.Exists(DownloadableModel.DownloadedModelsFolder)) Directory.CreateDirectory(DownloadableModel.DownloadedModelsFolder);
-            if (!Directory.Exists(DownloadableModel.TempFolder)) Directory.CreateDirectory(DownloadableModel.TempFolder);
+            if (!Directory.Exists(Paths.DownloadedModelsDirectory)) Directory.CreateDirectory(Paths.DownloadedModelsDirectory);
+            if (!Directory.Exists(Paths.TempDirectory)) Directory.CreateDirectory(Paths.TempDirectory);
         }
     }
 

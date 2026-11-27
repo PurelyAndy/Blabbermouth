@@ -14,6 +14,8 @@ using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Backends.MiniAudio.Devices;
 using SoundFlow.Structs;
+#pragma warning disable IL2098
+#pragma warning disable IL2075
 
 namespace Blabbermouth.Util;
 
@@ -48,7 +50,7 @@ public static class Extensions
     [DynamicDependency("Move(System.Int32,System.Int32)", typeof(ObservableCollection<>))]
     [DynamicDependency("Move(System.Int32,System.Int32)", typeof(AvaloniaList<>))]
     [DynamicDependency("Move(System.Int32,System.Int32)", typeof(IAvaloniaList<>))]
-    public static bool TryMove(this IList list, int oldIndex, int newIndex)
+    public static bool TryMove([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] this IList list, int oldIndex, int newIndex)
     {
         try
         {

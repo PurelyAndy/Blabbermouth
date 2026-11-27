@@ -15,7 +15,7 @@ public static class EmbeddedSpeechLocator
             if (OperatingSystem.IsWindows())
             {
                 string windowsAppsFolder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    Paths.WindowsProgramFilesDirectory,
                     "WindowsApps");
                 if (!Directory.Exists(windowsAppsFolder))
                     return;
@@ -44,9 +44,7 @@ public static class EmbeddedSpeechLocator
 
         List<string> vsCodeSpeechFolders = [];
 
-        string vsCodeExtensionsFolder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".vscode",
-            "extensions");
+        string vsCodeExtensionsFolder = Paths.VsCodeExtensionsDirectory;
         if (Directory.Exists(vsCodeExtensionsFolder))
         {
             vsCodeSpeechFolders.AddRange(Directory.EnumerateDirectories(vsCodeExtensionsFolder)
@@ -54,9 +52,7 @@ public static class EmbeddedSpeechLocator
                 .ToList());
         }
 
-        string insidersPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".vscode-insiders",
-            "extensions");
+        string insidersPath = Paths.VsCodeInsidersExtensionsDirectory;
         if (Directory.Exists(insidersPath))
         {
             vsCodeSpeechFolders.AddRange(Directory.EnumerateDirectories(insidersPath)
@@ -140,4 +136,3 @@ public static class EmbeddedSpeechLocator
             .Trim();
     }
 }
-
