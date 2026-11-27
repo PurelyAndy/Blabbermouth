@@ -14,6 +14,7 @@ using Blabbermouth.Core;
 using Blabbermouth.Data;
 using Blabbermouth.Data.Shockers;
 using Blabbermouth.Data.Speech;
+using Blabbermouth.Platform.Windows;
 using Blabbermouth.Util;
 using Blabbermouth.Views;
 using Blabbermouth.Views.ModelSelection;
@@ -41,6 +42,17 @@ public sealed partial class MainWindow : Window
         {
             if (!Directory.Exists(DownloadableModel.DownloadedModelsFolder)) Directory.CreateDirectory(DownloadableModel.DownloadedModelsFolder);
             if (!Directory.Exists(DownloadableModel.TempFolder)) Directory.CreateDirectory(DownloadableModel.TempFolder);
+        }
+    }
+
+    private void WindowOpened(object? sender, EventArgs e)
+    {
+        if (this.TryFindResource("ThemeControlLowerColor", ActualThemeVariant, out object? bgObj)
+            && bgObj is Color bg
+            && this.TryFindResource("ThemeForegroundColor", ActualThemeVariant, out object? fgObj)
+            && fgObj is Color fg)
+        {
+            this.SetTitlebarColors(bg, fg);
         }
     }
 
@@ -463,7 +475,7 @@ public sealed partial class MainWindow : Window
 
     private void EStopClicked(object? sender, RoutedEventArgs e)
     {
-        ShockerManager.Operate(50, 1000, ShockerAction.End);
+        ShockerManager.Operate(0, 1000, ShockerAction.End);
     }
 
     private void InterruptSequenceClicked(object? sender, RoutedEventArgs e)
