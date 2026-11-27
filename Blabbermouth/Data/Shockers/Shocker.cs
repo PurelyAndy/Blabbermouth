@@ -153,7 +153,7 @@ public sealed partial class Shocker : ObservableObject
                     model = Model!.ToString()!.ToLowerInvariant(),
                     type = osOp.ToString().ToLowerInvariant(),
                     durationMs = (ushort)ms,
-                    intensity = (byte)(intensity * 2.55),
+                    intensity = (byte)intensity,
                 };
                 string json = JsonSerializer.Serialize(payload, JsonContext.Default.OpenShockSerialOperation);
                 string message = $"rftransmit {json}";
