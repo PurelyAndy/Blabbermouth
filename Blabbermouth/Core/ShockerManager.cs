@@ -84,7 +84,12 @@ public static class ShockerManager
             {
                 if (string.IsNullOrWhiteSpace(shocker.ShockerID) || string.IsNullOrWhiteSpace(shocker.ApiKey))
                 {
-                    return "One of the enabled API OpenShock shockers is missing a shocker ID or an API key. Please fix it in the shocker configuration menu.";
+                    return "One of the enabled API OpenShock shockers is missing a shocker UUID or an API key. Please fix it in the shocker configuration menu.";
+                }
+
+                if (!Guid.TryParse(shocker.ShockerID, out _))
+                {
+                    return "One of the enabled API OpenShock shockers has an invalid shocker UUID. Please fix it in the shocker configuration menu.";
                 }
 
                 return null;
