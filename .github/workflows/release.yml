@@ -44,10 +44,10 @@ jobs:
         env:
           APPIMAGE_BUILD: linux
       - run: flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-      - run: flatpak install --user -y flathub org.freedesktop.Sdk//24.08 org.freedesktop.Platform//24.08
+      - run: flatpak install --user -y flathub org.freedesktop.Sdk//26.08 org.freedesktop.Platform//26.08
       - run: |
-          flatpak-builder --force-clean --disable-rofiles-fuse --repo=build/flatpak-repo build/flatpak packaging/flatpak/io.github.PurelyAndy.Blabbermouth.yml
-          flatpak build-bundle build/flatpak-repo dist/Blabbermouth-linux-x64.flatpak io.github.PurelyAndy.Blabbermouth
+          flatpak-builder --force-clean --disable-rofiles-fuse --repo=build/flatpak-repo build/flatpak packaging/flatpak/sh.lemming.Blabbermouth.yml
+          flatpak build-bundle build/flatpak-repo dist/Blabbermouth-linux-x64.flatpak sh.lemming.Blabbermouth
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64

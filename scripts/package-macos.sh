@@ -21,7 +21,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<'EOF'
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>Blabbermouth</string>
-  <key>CFBundleIdentifier</key><string>io.github.PurelyAndy.Blabbermouth</string>
+  <key>CFBundleIdentifier</key><string>sh.lemming.Blabbermouth</string>
   <key>CFBundleName</key><string>Blabbermouth</string>
   <key>CFBundleIconFile</key><string>blabbermouth.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>

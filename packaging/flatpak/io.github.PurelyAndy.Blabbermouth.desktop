@@ -4,7 +4,7 @@ Name=Blabbermouth
 Exec=Blabbermouth
 Comment=Blabbermouth is an open-source speech recognition application that sends commands to a PiShock/OpenShock device based on recognized speech.
 GenericName=Shocker Controller
-Icon=io.github.PurelyAndy.Blabbermouth
+Icon=sh.lemming.Blabbermouth
 Categories=Utility;Audio;AudioVideo;
 Terminal=false
 
