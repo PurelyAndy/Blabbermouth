@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <TargetFramework>net11.0</TargetFramework>
@@ -131,7 +131,7 @@
     </ItemGroup>
     
     <ItemGroup>
-      <Folder Include="UI\" />
+        <AvaloniaResource Include="Assets\blabbermouth.svg" />
         <AvaloniaResource Include="Assets\Inter\*" />
     </ItemGroup>
 </Project>
