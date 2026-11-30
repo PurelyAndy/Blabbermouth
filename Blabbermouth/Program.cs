@@ -1,5 +1,7 @@
 ﻿using System;
 using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Fonts;
 
 namespace Blabbermouth;
 
@@ -19,6 +21,17 @@ internal sealed class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .WithInterFont()
-            .LogToTrace();
+            .ConfigureFonts(fontManager =>
+            {
+                fontManager.AddFontCollection(new InterFontCollection());
+            });
+}
+
+public sealed class InterFontCollection : EmbeddedFontCollection
+{
+    public InterFontCollection() : base(
+        new("fonts:Inter", UriKind.Absolute),
+        new("avares://Blabbermouth/Assets/Inter", UriKind.Absolute))
+    {
+    }
 }

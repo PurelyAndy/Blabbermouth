@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <TargetFramework>net11.0</TargetFramework>
@@ -30,14 +30,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Avalonia" Version="11.3.16" />
-        <PackageReference Include="Avalonia.Desktop" Version="11.3.16" />
-        <PackageReference Include="Avalonia.Diagnostics" Version="11.3.16">
+        <PackageReference Include="Avalonia" Version="11.3.23" />
+        <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+        <PackageReference Include="Avalonia.Diagnostics" Version="11.3.23">
             <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
             <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.16" />
-        <PackageReference Include="Avalonia.Themes.Simple" Version="11.3.16" />
+        <PackageReference Include="Avalonia.Themes.Simple" Version="11.3.23" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageReference Include="DialogHost.Avalonia" Version="0.11.0" />
         <PackageReference Include="Microsoft.CognitiveServices.Speech" Version="1.53.0" />
@@ -130,8 +129,9 @@
             <CopyToPublishDirectory>Always</CopyToPublishDirectory>
         </ResolvedFileToPublish>
     </ItemGroup>
-
+    
     <ItemGroup>
       <Folder Include="UI\" />
+        <AvaloniaResource Include="Assets\Inter\*" />
     </ItemGroup>
 </Project>
