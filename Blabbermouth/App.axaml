@@ -69,6 +69,14 @@
         <Style Selector="Button.X">
             <Setter Property="TextBlock.TextAlignment" Value="Right" />
             <Setter Property="Content" Value="❌" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Width" Value="24" />
+            <Style Selector="^ AccessText">
+                <Setter Property="Margin" Value="0 -1 -1 0" />
+            </Style>
+        </Style>
+        <Style Selector="Button.emoji">
+            <Setter Property="TextBlock.TextAlignment" Value="Right" />
         </Style>
 
         <Style Selector="Button.colored">

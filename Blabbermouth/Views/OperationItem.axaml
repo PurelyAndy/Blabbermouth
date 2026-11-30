@@ -70,7 +70,6 @@
                     Margin="4 0 0 0"
                     Padding="0"
                     Click="WaitForCompletionButtonClicked"
-                    FontFamily="Default"
                     FontSize="18"
                     IsEnabled="{Binding Path=Kind, Converter={StaticResource WaitingIsOptionalConverter}}">
                 <Button.Content>
