@@ -16,7 +16,6 @@
         x:DataType="windows:MainWindow"
         Closing="Window_OnClosing"
         Loaded="WindowLoaded"
-        Opened="WindowOpened"
         mc:Ignorable="d">
     <Grid>
         <Grid RowDefinitions="Auto * 4 70 40 Auto">

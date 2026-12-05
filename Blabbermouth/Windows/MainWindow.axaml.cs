@@ -45,17 +45,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void WindowOpened(object? sender, EventArgs e)
-    {
-        if (this.TryFindResource("ThemeControlLowerColor", ActualThemeVariant, out object? bgObj)
-            && bgObj is Color bg
-            && this.TryFindResource("ThemeForegroundColor", ActualThemeVariant, out object? fgObj)
-            && fgObj is Color fg)
-        {
-            this.SetTitlebarColors(bg, fg);
-        }
-    }
-
     private async void WindowLoaded(object? sender, RoutedEventArgs e)
     {
         LoadShockersFromSettings();

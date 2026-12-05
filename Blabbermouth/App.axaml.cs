@@ -9,6 +9,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Blabbermouth.Core;
+using Blabbermouth.Platform.Windows;
 using Blabbermouth.Windows;
 
 namespace Blabbermouth;
@@ -39,7 +40,20 @@ public sealed class App : Application
             desktop.MainWindow = new MainWindow();
         }
 
+        Window.WindowOpenedEvent.AddClassHandler<Window>(WindowOpened);
+
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void WindowOpened(Window window, EventArgs e)
+    {
+        if (this.TryFindResource("ThemeControlLowerColor", ActualThemeVariant, out object? bgObj)
+            && bgObj is Color bg
+            && this.TryFindResource("ThemeForegroundColor", ActualThemeVariant, out object? fgObj)
+            && fgObj is Color fg)
+        {
+            window.SetTitlebarColors(bg, fg, true);
+        }
     }
 
     private static void CurrentDomain_UnhandledException(object? sender, UnhandledExceptionEventArgs e)
