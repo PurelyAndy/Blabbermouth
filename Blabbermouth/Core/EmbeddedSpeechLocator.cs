@@ -98,10 +98,18 @@ public static class EmbeddedSpeechLocator
     {
         const int maxBytesToRead = 1000;
 
-        string eulaContainingFile = Path.Combine(folder, "joint.onnx");
+        string? eulaContainingFile = Path.Combine(folder, "joint.onnx");
         if (!File.Exists(eulaContainingFile))
         {
             eulaContainingFile = Path.Combine(folder, "onnx", "joint_quantized.onnx");
+        }
+        if (!File.Exists(eulaContainingFile))
+        {
+            eulaContainingFile = Path.Combine(folder, "joint.quantized.onnx");
+        }
+        if (!File.Exists(eulaContainingFile))
+        {
+            eulaContainingFile = Directory.EnumerateFiles(folder, "*.onnx", SearchOption.AllDirectories).FirstOrDefault();
         }
 
         if (!File.Exists(eulaContainingFile))
