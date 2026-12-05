@@ -20,10 +20,10 @@
             Classes.enabled="{Binding IsEnabled}">
         <Border.Styles>
             <Style Selector="Border">
-                <Setter Property="Background" Value="{DynamicResource ThemeControlMidLowBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ThemeControlLowBrush}" />
             </Style>
             <Style Selector="Border.enabled">
-                <Setter Property="Background" Value="{DynamicResource ThemeControlLowBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ThemeControlMidLowBrush}" />
             </Style>
         </Border.Styles>
         <StackPanel Spacing="8">
