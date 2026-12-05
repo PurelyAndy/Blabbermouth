@@ -81,8 +81,8 @@
             <StackPanel Name="SerialGridOpenShock" Spacing="5">
                 <TextBox Name="ShockerIdOpenShockSerialBox"
                          Text="{Binding ShockerID, Mode=TwoWay}"
-                         ui:InfoText.InfoText="The numeric ID, like 12345."
-                         Watermark="Shocker ID" />
+                         ui:InfoText.InfoText="The numeric ID, like 12345: click the 3 dots next to the shocker, click 'Edit', and look for the 'RF ID' field."
+                         Watermark="Shocker RF ID" />
                 <ComboBox Name="ShockerModelComboBox"
                           ItemsSource="{x:Static views:ShockerConfig.AllShockerModels}"
                           SelectedItem="{Binding Model, Mode=TwoWay}">
