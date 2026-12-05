@@ -18,7 +18,7 @@
         WindowStartupLocation="CenterOwner"
         mc:Ignorable="d">
     <Grid>
-        <Grid RowDefinitions="Auto * Auto Auto">
+        <Grid RowDefinitions="Auto * Auto">
             <Panel Grid.Row="0" Margin="2">
                 <Button Content="Test"
                         HorizontalAlignment="Left"
@@ -48,18 +48,19 @@
                     </DataTemplate>
                 </views:ReorderableListBox.ItemTemplate>
             </views:ReorderableListBox>
-            <TextBlock Grid.Row="2"
-                       Text="{Binding AsString}"
-                       TextWrapping="Wrap" />
-            <StackPanel Grid.Row="3"
-                        Margin="2"
-                        HorizontalAlignment="Right"
-                        Orientation="Horizontal">
-                <Button Content="Cancel"
-                        Margin="0 0 2 0"
-                        Click="CancelClicked" />
-                <Button Content="Done" Click="DoneClicked" />
-            </StackPanel>
+            <Panel Grid.Row="2">
+                <TextBlock Text="{Binding AsString}"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Left"/>
+                <StackPanel Margin="2"
+                            HorizontalAlignment="Right"
+                            Orientation="Horizontal">
+                    <Button Content="Cancel"
+                            Margin="0 0 2 0"
+                            Click="CancelClicked" />
+                    <Button Content="Done" Click="DoneClicked" />
+                </StackPanel>
+            </Panel>
         </Grid>
         <dialogHost:DialogHost Name="Dialog"
                                Height="1000"

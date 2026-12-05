@@ -13,15 +13,14 @@
     <UserControl.Resources>
         <shocker:ShockerModelConverter x:Key="ShockerModelConverter" />
     </UserControl.Resources>
-    <Border Margin="0 0 0 10"
-            Padding="10"
+    <Border Padding="10"
             BorderBrush="{DynamicResource ThemeBorderMidColor}"
             BorderThickness="1"
             CornerRadius="3"
             Classes.enabled="{Binding IsEnabled}">
         <Border.Styles>
             <Style Selector="Border">
-                <Setter Property="Background" Value="{DynamicResource ThemeControlMidBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ThemeControlMidLowBrush}" />
             </Style>
             <Style Selector="Border.enabled">
                 <Setter Property="Background" Value="{DynamicResource ThemeControlLowBrush}" />

@@ -149,6 +149,7 @@
         <Color x:Key="ThemeBorderHighColor">#FFEBEBFC</Color>
         <Color x:Key="ThemeControlLowerColor">#FF151521</Color>
         <Color x:Key="ThemeControlLowColor">#FF1A1A29</Color>
+        <Color x:Key="ThemeControlMidLowColor">#282739</Color>
         <Color x:Key="ThemeControlMidColor">#FF363549</Color>
         <Color x:Key="ThemeControlMidHighColor">#FF52506C</Color>
         <Color x:Key="ThemeControlHighColor">#FF706F85</Color>
@@ -175,6 +176,7 @@
         <SolidColorBrush x:Key="ThemeBorderHighBrush" Color="{StaticResource ThemeBorderHighColor}" />
         <SolidColorBrush x:Key="ThemeControlLowerBrush" Color="{StaticResource ThemeControlLowColor}" />
         <SolidColorBrush x:Key="ThemeControlLowBrush" Color="{StaticResource ThemeControlLowColor}" />
+        <SolidColorBrush x:Key="ThemeControlMidLowBrush" Color="{StaticResource ThemeControlMidLowColor}" />
         <SolidColorBrush x:Key="ThemeControlMidBrush" Color="{StaticResource ThemeControlMidColor}" />
         <SolidColorBrush x:Key="ThemeControlMidHighBrush" Color="{StaticResource ThemeControlMidHighColor}" />
         <SolidColorBrush x:Key="ThemeControlHighBrush" Color="{StaticResource ThemeControlHighColor}" />
