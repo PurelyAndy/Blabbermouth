@@ -9,6 +9,7 @@ using Avalonia.Platform.Storage;
 using Blabbermouth.Core;
 using Blabbermouth.Data;
 using Blabbermouth.Data.Speech;
+using Blabbermouth.Util;
 
 namespace Blabbermouth.Views.ModelSelection;
 
@@ -102,23 +103,9 @@ public partial class ModelSelector : UserControl
 
     private async void BrowseButtonClicked(object? sender, RoutedEventArgs e)
     {
-        IStorageProvider? storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider;
-        if (storageProvider == null) return;
+        IReadOnlyList<IStorageFolder>? result = await this.PickFolderAsync();
 
-        string lastLocation = Settings.LastLocation;
-        IStorageFolder? startLocation = null;
-        if (!string.IsNullOrWhiteSpace(lastLocation))
-        {
-            startLocation = await storageProvider.TryGetFolderFromPathAsync(lastLocation);
-        }
-
-        IReadOnlyList<IStorageFolder> result = await storageProvider.OpenFolderPickerAsync(new()
-        {
-            AllowMultiple = false,
-            SuggestedStartLocation = startLocation,
-        });
-
-        if (result.Count <= 0) return;
+        if (result is not {Count: > 0}) return;
 
         string selectedPath = result[0].Path.LocalPath;
         Settings.LastLocation = selectedPath;

@@ -56,16 +56,36 @@
                                Padding="0"
                                VerticalContentAlignment="Center"
                                Maximum="15"
-                               Minimum="0.2"
+                               Minimum="0.3"
                                Value="{Binding Length, Mode=TwoWay}" />
             </StackPanel>
-            <TextBox Name="PathTextBox"
-                     Grid.Column="4"
-                     Text="{Binding FilePath, Mode=TwoWay}"
-                     Margin="4 0 0 0"
-                     Padding="4 0 0 0"
-                     HorizontalAlignment="Stretch"
-                     VerticalContentAlignment="Center" />
+            <Grid Grid.Column="4"
+                  ColumnDefinitions="Auto 2* *"
+                  HorizontalAlignment="Stretch">
+                <Button Name="BrowseButton"
+                        Grid.Column="0"
+                        Content="Browse"
+                        Margin="4 0 0 0"
+                        HorizontalAlignment="Stretch"
+                        VerticalContentAlignment="Center"
+                        Click="BrowseButtonClicked" />
+                <TextBox Name="PathTextBox"
+                         Grid.Column="1"
+                         Text="{Binding FilePath, Mode=TwoWay}"
+                         Watermark="Path to File..."
+                         Margin="4 0 0 0"
+                         Padding="4 0 0 0"
+                         HorizontalAlignment="Stretch"
+                         VerticalContentAlignment="Center" />
+                <TextBox Name="ArgsTextBox"
+                         Grid.Column="2"
+                         Text="{Binding Arguments, Mode=TwoWay}"
+                         Watermark="Arguments..."
+                         Margin="4 0 0 0"
+                         Padding="4 0 0 0"
+                         HorizontalAlignment="Stretch"
+                         VerticalContentAlignment="Center" />
+            </Grid>
             <Button Grid.Column="5"
                     Margin="4 0 0 0"
                     Padding="0"

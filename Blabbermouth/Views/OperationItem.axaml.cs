@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Blabbermouth.Core;
 using Blabbermouth.Data;
 using Blabbermouth.Data.Shockers;
 using Blabbermouth.Util;
@@ -42,6 +45,9 @@ public sealed partial class OperationItem : UserControl
         LengthGroup.IsVisible = op.Kind is OperationKind.Shock or OperationKind.Vibration or OperationKind.Wait or OperationKind.Beep;
         StrengthGroup.IsVisible = op.Kind is OperationKind.Shock or OperationKind.Vibration;
         PathTextBox.IsVisible = op.Kind is OperationKind.Sound or OperationKind.Application;
+        BrowseButton.IsVisible = op.Kind is OperationKind.Sound or OperationKind.Application;
+        ArgsTextBox.IsVisible = op.Kind is OperationKind.Application;
+        Grid.SetColumnSpan(PathTextBox, op.Kind is OperationKind.Sound ? 2 : 1);
     }
 
     private void WaitForCompletionButtonClicked(object? sender, RoutedEventArgs e)
@@ -49,5 +55,14 @@ public sealed partial class OperationItem : UserControl
         if (DataContext is not Operation op) return;
         op.WaitForCompletion = !op.WaitForCompletion;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async void BrowseButtonClicked(object? sender, RoutedEventArgs e)
+    {
+        IReadOnlyList<IStorageFile>? result = await this.PickFileAsync();
+
+        if (result is not { Count: > 0 }) return;
+
+        PathTextBox.Text = result[0].Path.LocalPath;
     }
 }

@@ -3,12 +3,18 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Collections;
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using Blabbermouth.Core;
 using Blabbermouth.Data;
 using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
@@ -132,6 +138,62 @@ public static class Extensions
                 }
             }
             return result;
+        }
+    }
+
+    extension(Visual visual)
+    {
+        public async Task<IReadOnlyList<IStorageFile>?> PickFileAsync(bool multiple = false,
+            IReadOnlyList<FilePickerFileType>? filter = null)
+        {
+            IReadOnlyList<IStorageItem>? result = await visual.PickItemAsync(false, multiple, filter);
+            return result?.Cast<IStorageFile>().ToList();
+        }
+
+        public async Task<IReadOnlyList<IStorageFolder>?> PickFolderAsync(bool multiple = false,
+            IReadOnlyList<FilePickerFileType>? filter = null)
+        {
+            IReadOnlyList<IStorageItem>? result = await visual.PickItemAsync(true, multiple, filter);
+            return result?.Cast<IStorageFolder>().ToList();
+        }
+
+        public async Task<IReadOnlyList<IStorageItem>?> PickItemAsync(bool folder = false,
+            bool multiple = false,
+            IReadOnlyList<FilePickerFileType>? filter = null)
+        {
+            var tl = TopLevel.GetTopLevel(visual);
+
+            if (tl is null)
+                return null;
+
+            IStorageProvider storageProvider = tl.StorageProvider;
+
+            string lastLocation = Settings.LastLocation;
+            IStorageFolder? startLocation = null;
+            if (!string.IsNullOrWhiteSpace(lastLocation))
+            {
+                startLocation = await storageProvider.TryGetFolderFromPathAsync(lastLocation);
+            }
+
+            IReadOnlyList<IStorageItem> items = folder
+                ? await storageProvider.OpenFolderPickerAsync(new()
+                {
+                    AllowMultiple = multiple,
+                    SuggestedStartLocation = startLocation,
+                })
+                : await storageProvider.OpenFilePickerAsync(new()
+                {
+                    AllowMultiple = multiple,
+                    SuggestedStartLocation = startLocation,
+                    FileTypeFilter = filter,
+                });
+
+            if (items.Count > 0)
+            {
+                Settings.LastLocation = Path.GetDirectoryName(items[0].Path.LocalPath);
+            }
+
+            return items;
         }
     }
 }

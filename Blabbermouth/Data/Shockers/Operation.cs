@@ -16,6 +16,7 @@ public sealed partial class Operation : ObservableObject
     [ObservableProperty] public partial double Length { get; set; }
     [ObservableProperty] public partial int Strength { get; set; }
     [ObservableProperty] public partial string FilePath { get; set; } = "";
+    [ObservableProperty] public partial string Arguments { get; set; } = "";
     [ObservableProperty] public partial bool WaitForCompletion { get; set; }
 
     [JsonConstructor]
@@ -33,9 +34,18 @@ public sealed partial class Operation : ObservableObject
     public Operation(OperationKind kind, string filePath)
     {
         if (kind is not OperationKind.Sound and not OperationKind.Application)
-            throw new ArgumentException($"Must be {OperationKind.Sound} or {OperationKind.Application}, was {kind}.", nameof(kind));
+            throw new ArgumentException($"Must be {OperationKind.Sound}, was {kind}.", nameof(kind));
         Kind = kind;
         FilePath = filePath;
+    }
+
+    public Operation(OperationKind kind, string filePath, string arguments)
+    {
+        if (kind is not OperationKind.Sound and not OperationKind.Application)
+            throw new ArgumentException($"Must be {OperationKind.Application}, was {kind}.", nameof(kind));
+        Kind = kind;
+        FilePath = filePath;
+        Arguments = arguments;
     }
 
     public Operation(OperationKind kind, double length)
@@ -101,7 +111,7 @@ public sealed partial class Operation : ObservableObject
             case OperationKind.Application:
                 try
                 {
-                    ProcessStartInfo psi = new(FilePath) { UseShellExecute = true };
+                    ProcessStartInfo psi = new(FilePath) { UseShellExecute = true, Arguments = Arguments };
                     using Process? process = Process.Start(psi);
                     if (wait && process is not null)
                     {
@@ -129,7 +139,8 @@ public sealed partial class Operation : ObservableObject
         {
             OperationKind.Shock or OperationKind.Vibration => new(Kind, Length, Strength)
                 { WaitForCompletion = WaitForCompletion },
-            OperationKind.Sound or OperationKind.Application => new(Kind, FilePath)
+            OperationKind.Sound => new(Kind, FilePath),
+            OperationKind.Application => new(Kind, FilePath, Arguments)
                 { WaitForCompletion = WaitForCompletion },
             OperationKind.Wait or OperationKind.Beep => new(Kind, Length),
             OperationKind.Stop => new(Kind),
@@ -146,7 +157,7 @@ public sealed partial class Operation : ObservableObject
             OperationKind.Beep => "beep for {0} second".Plural(Length),
             OperationKind.Stop => "stop all shocker operations",
             OperationKind.Sound => $"play sound '{FilePath}'",
-            OperationKind.Application => $"launch application '{FilePath}'",
+            OperationKind.Application => $"launch application '{FilePath}'" + (string.IsNullOrWhiteSpace(Arguments) ? "" : $" with arguments '{Arguments}'"),
             OperationKind.Wait => "wait for {0} second".Plural(Length),
             _ => "???",
         };
@@ -158,7 +169,8 @@ public sealed partial class Operation : ObservableObject
         return Kind switch
         {
             OperationKind.Shock or OperationKind.Vibration => Length == other.Length && Strength == other.Strength,
-            OperationKind.Sound or OperationKind.Application => FilePath == other.FilePath,
+            OperationKind.Sound => FilePath == other.FilePath,
+            OperationKind.Application => FilePath == other.FilePath && Arguments == other.Arguments,
             OperationKind.Wait or OperationKind.Beep => Length == other.Length,
             OperationKind.Stop => true,
             _ => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "Unknown operation kind"),
@@ -170,7 +182,8 @@ public sealed partial class Operation : ObservableObject
         return Kind switch
         {
             OperationKind.Shock or OperationKind.Vibration => HashCode.Combine(Kind, Length, Strength, WaitForCompletion),
-            OperationKind.Sound or OperationKind.Application => HashCode.Combine(Kind, FilePath, WaitForCompletion),
+            OperationKind.Sound => HashCode.Combine(Kind, FilePath, WaitForCompletion),
+            OperationKind.Application => HashCode.Combine(Kind, FilePath, Arguments, WaitForCompletion),
             OperationKind.Wait or OperationKind.Beep => HashCode.Combine(Kind, Length, WaitForCompletion),
             OperationKind.Stop => HashCode.Combine(Kind, WaitForCompletion),
             _ => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "Unknown operation kind"),
