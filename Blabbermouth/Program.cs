@@ -13,6 +13,11 @@ internal sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (OperatingSystem.IsLinux())
+        {
+            Environment.SetEnvironmentVariable("LC_ALL", "C.UTF-8");
+            Environment.SetEnvironmentVariable("LANG", "C.UTF-8");
+        }
         BuildAvaloniaApp()
             .StartWithClassicDesktopLifetime(args);
     }
